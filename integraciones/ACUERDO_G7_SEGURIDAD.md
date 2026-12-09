@@ -1,10 +1,30 @@
 # Acuerdo con G7 — Seguridad y Usuarios
 
-Confirmado con el equipo de Seguridad (contacto: Sergio Osorio, PO). Última actualización: 2026-11-04. Registrado en su repo como acuerdo **A10** (issue #42, `Taller-SW-Web/Modulo-de-Seguridad`) — **fuente oficial: su `kit-integracion.md` §5**; si algo de este documento no coincide con el suyo, manda el de ellos.
+Confirmado con el equipo de Seguridad (contacto: Sergio Osorio, PO). Última actualización: 2026-12-09. Registrado en su repo como acuerdo **A10** (issue #42, `Taller-SW-Web/Modulo-de-Seguridad`) — **fuente oficial: su `kit-integracion.md` §5**; si algo de este documento no coincide con el suyo, manda el de ellos.
 
 ## Qué consumimos de ellos
 
-Validación local de JWT (JWKS), emisión de tokens de servicio (`client_credentials`) para `modulo-ventas` y `modulo-postventa`, consulta de estado de cuenta (`GET /usuarios/{clienteId}`) antes de operaciones sensibles, y **login de usuario directo** (ver sección siguiente, agregado 2026-11-04 — nunca estaba documentado, se construyó directo contra la API real de G7 sin pasar por una issue formal).
+Validación local de JWT (JWKS), emisión de tokens de servicio (`client_credentials`) para `modulo-ventas` y `modulo-postventa`, consulta de estado de cuenta (`GET /usuarios/{clienteId}`) antes de operaciones sensibles (**acordada pero todavía no implementada**, ver pendientes), y **login de usuario directo** (ver sección siguiente, agregado 2026-11-04 — nunca estaba documentado, se construyó directo contra la API real de G7 sin pasar por una issue formal).
+
+## Cómo validamos los tokens (estado al 2026-12-09)
+
+| Dónde | Qué valida |
+|---|---|
+| `api-gateway` | Firma (RS256 contra el JWKS), emisor y vigencia. **Activado en Render el 2026-12-09** (`SEGURIDAD_HABILITADA=true`); antes estaba en `false` y solo validaban los servicios |
+| Ventas y Postventa | Además: tipo de token, audiencia (`api-ventas` / `api-postventa`), rol o scope y titularidad |
+
+Al crear un pedido, Ventas exige que el canal coincida con el `client_id` del token de servicio (llega como `sub`) y lo guarda en `client_id_canal`.
+
+## Pasarela de G7 (Azure APIM, desde 2026-12-09)
+
+Seguridad abrió una entrada por Azure API Management para pedir tokens y pidió a cada grupo usarla con una clave propia (backend PR #92).
+
+- **URL del token:** `https://g7-seguridad-apim.azure-api.net/seguridad/v1/auth/token`
+- **Cabecera:** `Ocp-Apim-Subscription-Key`, con la clave del módulo en la variable `SECURITY_APIM_KEY` (solo en Render o en el `.env`; nunca en el repositorio). Si la variable está vacía, no se envía.
+- **En Render:** la usan Ventas y Postventa. El simulador de pasarela sigue con la URL directa porque G7 no le asignó clave.
+- **Límite:** 30 peticiones por minuto, compartido por Ventas y Postventa.
+- **Sin cambios:** `client_id`, `client_secret`, tokens, emisor (`iss`) y la URL del JWKS.
+- **Pruebas desde una PC:** usar la URL directa (`https://g7-auth-service.onrender.com/api/v1/auth/token`) para no consumir ese límite.
 
 ## Login de usuario (frontend → G7 directo)
 
@@ -15,6 +35,7 @@ Validación local de JWT (JWKS), emisión de tokens de servicio (`client_credent
   - Cuenta `CLIENTE`: responde `{ accessToken, refreshToken?, expiresIn? }` de inmediato.
   - Cuenta `ADMIN_VENTAS`: responde `{ requiereMfa: true, desafioId, mensaje }` — Seguridad manda un código OTP de 6 dígitos al correo, no entrega el token todavía.
 - **`POST /auth/otp/verificar`** `{ desafioId, codigo }` → `{ accessToken, ... }`, solo para resolver el desafío MFA de cuentas `ADMIN_VENTAS`.
+- El código del frontend también llama a `POST /auth/otp/solicitar` y `POST /auth/refresh` (revisión de código del 2026-12-09), igualmente sin confirmar con G7.
 - El token se guarda en `localStorage` (`g5.token`) y de ahí sale `roles`/`sub` por decodificación del JWT (sin validar firma en el cliente, la validación real la hace el backend).
 
 **Sin documentar/confirmar con G7 todavía:** el nombre y forma exacta de los campos (`correo`/`contrasena`, `desafioId`, `codigo`) salen de leer el código ya construido, no de una especificación o acuerdo explícito con ellos — nadie verificó esto contra su `kit-integracion.md` ni abrió una issue. Tampoco está claro si `ADMIN_VENTAS` es la única audiencia con MFA, o si `GESTOR_DESPACHO`/`GESTOR_COMERCIAL`/`ADMIN_SISTEMA` también lo requieren.
@@ -31,9 +52,10 @@ Nada — Seguridad no consume ninguna API de Ventas/Postventa. Es puramente un p
 |---|---|
 | `modulo-marketplace` | `ventas:pedidos:crear`, `ventas:pedidos:anular`, `postventa:devoluciones:escribir`, `postventa:reclamos:escribir` |
 | `modulo-chatbot` | lo mismo que `modulo-marketplace` + `ventas:pagos:webhook` |
-| `modulo-retail` | lo mismo que `modulo-marketplace` + `ventas:pedidos:consultar` (1.15) y `ventas:pedidos:estado` (1.16) para retiro en tienda (Pickup, acuerdo 2026-11-05) |
+| `modulo-retail` | lo mismo que `modulo-marketplace` + `ventas:pedidos:consultar` (1.15) y `ventas:pedidos:estado` (1.16) para retiro en tienda (Pickup, acuerdo 2026-11-05). El backend exige además `ventas:pedidos:buscar-documento` para la búsqueda por documento (1.4c) |
 | `modulo-despacho` | `ventas:pedidos:estado` |
 | `simulador-pasarela` | `ventas:pagos:webhook` |
+| `promotions-svc` (G6) | `ventas:pedidos:evidencia-cupon:leer` (evidencia de cupón). **Pendiente de que Seguridad lo habilite**, según el equipo al 2026-12-08 |
 | `modulo-ventas` | `postventa:reembolsos:procesar` |
 | `modulo-postventa` | `ventas:pedidos:consultar` (solo `GET /api/v1/pedidos/{id}`) — **registrado** (issue de Seguridad #51, PR #60 fusionado ~2026-10-16/17, verificado 2026-10-21 directo en GitHub — nunca lo confirmaron por comentario, solo con el merge); `ventas:pedidos:reemplazar` (1.11, orden de reemplazo de un `CAMBIO`) — **propuesto 2026-10-16, pendiente de que Seguridad lo registre** (ver pendientes) |
 
@@ -43,6 +65,8 @@ Nada — Seguridad no consume ninguna API de Ventas/Postventa. Es puramente un p
 |---|---|
 | `modulo-ventas` | `usuarios:leer` |
 | `modulo-postventa` | `usuarios:leer` |
+
+**Permisos que trae el token real de `modulo-ventas` (verificado el 2026-12-09):** `catalogo:leer`, `cupones:consumir`, `cupones:operaciones:leer`, `cupones:restaurar`, `despachos:cancelar`, `despachos:crear`, `inventario:consumir`, `inventario:disponibilidad:leer`, `inventario:liberar`, `inventario:operaciones:leer`, `inventario:reservar`, `inventario:reservas:estado:leer`, `postventa:reembolsos:procesar`, `usuarios:leer`. Audiencias: `api-despacho`, `api-postventa`, `api-productos`, `api-seguridad`. El token de `modulo-postventa` no se revisó.
 
 **De `api-despacho` (las define Despacho, Seguridad solo registra — Despacho ya las publicó en su `api-contract.md` §3.4 con Ventas como consumidor autorizado):**
 
@@ -71,7 +95,7 @@ Nada — Seguridad no consume ninguna API de Ventas/Postventa. Es puramente un p
 | — | 2026-10-10 | `usuarios:leer` reemplaza a `tokens:introspeccion`: verificamos el estado de la cuenta con `GET /usuarios/{clienteId}` antes de anular/reembolsar, porque nunca recibimos el token del propio usuario (salvo `/pedidos/me`). | `api-ventas.md` |
 | — | 2026-10-11 | Se adopta el mismo patrón `/me` para devoluciones y reclamos (`GET /devoluciones/me`, `GET /reclamos/me`, identidad por JWT) — `postventa:devoluciones:leer`/`reclamos:leer` quedan retirados; el listado administrativo por `clienteId`/`documento` pasa a requerir rol `ADMIN_VENTAS`, no scope. | `api-postventas.md`, secciones 2.4b y 2.10b |
 | — | 2026-10-11 | `modulo-ventas` también necesita `despachos:crear` y `despachos:cancelar` — ya publicados por Despacho en su `api-contract.md` §3.4 con Ventas como consumidor autorizado; no necesita `seguimientos:leer` (lo consultan los canales directo con Despacho). | Esta tabla; `integraciones/ACUERDO_G2_DESPACHO.md` |
-| — | 2026-10-11 | Credenciales reales (`client_id` + `client_secret`) de todos los clientes: Hito 4. Mientras tanto, mock con `modulo-ventas` / `secreto-de-prueba` (kit §6). | Kit de integración de Seguridad |
+| — | 2026-10-11 | Credenciales reales (`client_id` + `client_secret`) de todos los clientes: Hito 4. Mientras tanto, mock con `modulo-ventas` / `secreto-de-prueba` (kit §6). **Entregadas el 2026-11-05** (ver historial). | Kit de integración de Seguridad |
 | — | 2026-10-11 | Seguridad avisa directamente a Marketplace, Chatbot, Retail y Despacho sobre sus nuevos scopes, por su propio canal de issues con cada uno. | Issue #42 |
 | — | 2026-10-12 | **Retiro confirmado de `postventa:csat:escribir`** de `modulo-marketplace`, `modulo-chatbot` y `modulo-retail`, sin reemplazo — `POST /api/v2/csat` se autoriza con token de usuario, rol `CLIENTE` y validación de titularidad, igual que `/pedidos/me`. No afecta el recorrido de Hito 3 (login real → validación JWT → `/pedidos/me`). | Issue #44, enlazada a #42 |
 
@@ -90,7 +114,9 @@ Nada — Seguridad no consume ninguna API de Ventas/Postventa. Es puramente un p
 - ~~Scopes de `inventario:*` para `modulo-ventas` y `modulo-postventa`~~ — **registrados 2026-10-16** (issue #54 de Seguridad, matriz de scopes audiencia `api-productos`): `inventario:reservar`/`inventario:consumir`/`inventario:liberar` para `modulo-ventas`, `inventario:reintegrar` para `modulo-postventa`. En ese momento Seguridad no registró `inventario:disponibilidad:leer` porque Productos todavía no autorizaba explícitamente a `modulo-postventa` — **eso ya cambió** (ver fila siguiente).
 - **Nuevo scope `inventario:disponibilidad:leer` para `modulo-postventa`:** Productos (G6) ya lo aprobó explícitamente (issue G6 #100, 2026-10-16) para `GET /api/v1/inventario/disponibilidad`. Falta mandarlo a Seguridad — se puede sumar como comentario a la misma issue #51 de Seguridad, junto con la precisión pendiente de `ventas:pedidos:consultar` y el scope nuevo de abajo.
 - **Nuevo scope `ventas:pedidos:reemplazar` para `modulo-postventa`:** detectado el 2026-10-16 al cerrar con Productos (issue G6 #100) el mecanismo de `CAMBIO` — M2 necesita llamar a `POST /api/v1/pedidos/reemplazos` (1.11) para pedirle a M1 la orden de reemplazo. Falta mandar la issue a Seguridad (nueva o como comentario en la #51 de Seguridad, etiqueta `integracion`).
-- **Nuevo scope `inventario:operaciones:leer` para `modulo-ventas`:** detectado 2026-10-21 (issue G6 #51, sección 4 de la respuesta de G6) — para que M1 pueda llamar a `GET /inventario/operaciones/{operationId}` si se le pierde el resultado de una reserva/confirmación. Falta mandarlo a Seguridad, junto con los otros dos de arriba.
+- ~~Nuevo scope `inventario:operaciones:leer` para `modulo-ventas`~~ — **registrado, verificado 2026-12-09** en el token real.
+- **Consulta del estado de la cuenta (`usuarios:leer`):** el permiso ya viene en el token, pero el backend todavía no llama a `GET /usuarios/{clienteId}` antes de anular ni de reembolsar.
+- **`inventario:disponibilidad:leer`:** aparece en el token de `modulo-ventas`, aunque se pidió para `modulo-postventa`. Falta revisar el token de `modulo-postventa`.
 - **Formalizar el login directo (ver sección "Login de usuario" arriba):** el frontend ya construyó e integró `POST /auth/login` y `POST /auth/otp/verificar` contra la API real de G7, pero nadie abrió una issue para confirmar el contrato — ni los nombres de campo, ni qué roles requieren MFA, ni si la URL de producción (`g7-auth-service.onrender.com`) es estable. Falta mandarles una consulta formal citando lo ya construido, para no descubrir una discrepancia en producción.
 
 ## Historial
@@ -111,4 +137,5 @@ Nada — Seguridad no consume ninguna API de Ventas/Postventa. Es puramente un p
 - 2026-10-16: Productos aprueba explícitamente a `modulo-postventa` para `inventario:disponibilidad:leer` (issue G6 #100) — ya se puede pedir a Seguridad; falta mandarlo, junto con `ventas:pedidos:reemplazar` y la precisión pendiente de `ventas:pedidos:consultar`.
 - 2026-10-21: Al responder el issue G6 #51 (RabbitMQ/cupones), se detecta un scope pendiente de mandar a Seguridad: `inventario:operaciones:leer` para `modulo-ventas` (consulta de operaciones perdidas). Se verifica además, leyendo directo el PR #60 de Seguridad en GitHub, que `ventas:pedidos:consultar` **sí quedó registrado** (nunca lo confirmaron por comentario) — queda tachado arriba. Quedan 3 pendientes reales sin mandar a Seguridad: `inventario:disponibilidad:leer`, `ventas:pedidos:reemplazar`, `inventario:operaciones:leer`.
 - 2026-11-05: Seguridad entrega las credenciales reales de `client_credentials` (`client_secret` de `modulo-ventas` y `modulo-postventa`, Hito 4, ver fila 2026-10-11) — ya no se usa `secreto-de-prueba` del kit §6. Puestas en Render; al activarlas se encontraron 2 bugs de configuración aparte (no de Seguridad): faltaba `SECURITY_TOKEN_URL` en ambos servicios, y `POSTVENTA_URL` en `servicio-ventas` apuntaba a una URL de M2 que no existe. Corregidos y verificados en logs (ver `AGENTS.md` sección 3).
+- 2026-12-09: Seguridad abre la pasarela Azure APIM para el token y Ventas y Postventa pasan a usarla (PR #92). Se activa la validación del token en el gateway. Pruebas contra el entorno desplegado: sin token, firma alterada y otra audiencia responden `401`; operaciones sin permiso, `403`.
 - 2026-11-04: Revisión directa del código del frontend (no via issue/acuerdo) revela que el equipo ya construyó un login nativo contra la API real de G7 (`POST /auth/login`, `POST /auth/otp/verificar`, 2FA por OTP para `ADMIN_VENTAS`) — reemplaza lo que decía la guía de frontend ("login resuelto por Seguridad, fuera de este repo"). Nunca se abrió una issue para esto con G7; se documenta tal cual está en el código (`src/services/authG7.ts`) y queda pendiente confirmarlo formalmente con ellos.
