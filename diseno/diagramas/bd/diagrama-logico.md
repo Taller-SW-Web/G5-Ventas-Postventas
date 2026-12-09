@@ -56,7 +56,7 @@ erDiagram
         uuid id_vendedor "referencia sin FK"
         bigint id_direccion_entrega "referencia sin FK"
         varchar(40) tienda_id "solo RETAIL"
-        timestamp fecha_estimada_entrega "la fija Despacho al reprogramar"
+        timestamp fecha_estimada_entrega "la fija Despacho al crear, asignar o reprogramar"
     }
     DETALLE_PEDIDO {
         bigint id PK

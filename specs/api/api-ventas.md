@@ -1,6 +1,6 @@
 # Contrato de API (OpenAPI / REST) — Microservicio M1: Ventas y Pedidos
 
-**Versión:** 1.13.0
+**Versión:** 1.12.0
 
 **Fecha:** Octubre 2026
 
@@ -14,7 +14,7 @@
 
 | Versión | Fecha | Cambio |
 |---|---|---|
-| 1.13.0 | 2026-11-27 | Nuevo 1.17 `GET /api/v1/integraciones/productos/pedidos/{orderId}/evidencia-cupon`: evidencia de cupón para Promotions de Productos (G6, contrato H5 `CONTRATO_EVIDENCIA_CUPON_G5.md`), solo `promotions-svc` con scope `ventas:pedidos:evidencia-cupon:leer`. |
+| 1.13.0 | 2026-12-09 | Aditivo: `envio.fechaEstimadaEntrega` (1.3) se llena desde la creación del despacho con `fechaProgramada` de G2 y se actualiza con `DESPACHO_ASIGNADO` y `DESPACHO_REPROGRAMADO` (1.5). |
 | 1.12.0 | 2026-11-26 | Acuerdo con Retail (G4) y Productos (G6), reemplaza R9: los pedidos `RETAIL` (también los registrados sin conexión) reservan y confirman stock en Productos como los demás canales; siguen naciendo `PAGADO`/`ENTREGADO`. 1.1: nuevo método `CREDITO_CAMBIO` para el cambio de prenda en tienda, con `montoCreditoCambio`, `pedidoOrigenId` e `itemsDevueltos`; Postventa reintegra la prenda devuelta (evento `pedido.entregado` con `datos.cambioTienda`). Nuevo 1.4c: búsqueda por DNI/RUC o código para `modulo-retail` con el scope `ventas:pedidos:buscar-documento`. |
 | 1.11.0 | 2026-11-20 | 1.3: Retail (`modulo-retail`) puede consultar con su scope `ventas:pedidos:consultar`, pero solo sus pedidos (canal `RETAIL` o con retiro en tienda); los demás responden `404 PEDIDO_NO_ENCONTRADO` (aclaración pedida por G7). |
 | 1.10.0 | 2026-11-05 | Nuevos 1.15 (bandeja pickup) y 1.16 (confirmación entrega pickup) con scopes ventas:pedidos:consultar y ventas:pedidos:estado para Retail (acuerdo G4). 1.1: campo opcional comprobanteReferencia en pago.
@@ -59,7 +59,6 @@ Según el acuerdo A10 con Seguridad (G7) hay dos tipos de token:
 | `ventas:pagos:webhook` | `POST /api/v1/pedidos/{id}/pagos/notificacion` (1.2) | Simulador de pasarela y Chatbot |
 | `ventas:pedidos:consultar` | `GET /api/v1/pedidos/{id}` (1.3) y `GET /api/v1/pedidos/pickup` (1.15). `modulo-retail` en 1.3 solo ve sus pedidos | `modulo-retail` (1.15 y sus pedidos en 1.3); `modulo-postventa` (F3 valida `ENTREGADO`; F5 valida `ENTREGADO` para CSAT) — **registrado** (Seguridad, PR #60, verificado 2026-10-21), ver `integraciones/ACUERDO_G7_SEGURIDAD.md` |
 | `ventas:pedidos:buscar-documento` | `GET /api/v1/pedidos?buscar=` (1.4c), solo pedidos de tienda | `modulo-retail` (G4) — acordado 2026-11-26, G4 lo pidió a Seguridad |
-| `ventas:pedidos:evidencia-cupon:leer` | `GET /api/v1/integraciones/productos/pedidos/{orderId}/evidencia-cupon` (1.17) | Solo `promotions-svc` (G6). Otro cliente con el scope recibe 403 |
 | `ventas:pedidos:reemplazar` | `POST /api/v1/pedidos/reemplazos` (1.11) | `modulo-postventa` (F3, orden de reemplazo de un `CAMBIO`) — **propuesto 2026-10-16, pendiente de que Seguridad lo registre**, ver `integraciones/ACUERDO_G7_SEGURIDAD.md` |
 
 | Rol (token de usuario) | Endpoints |
@@ -92,7 +91,6 @@ Según el acuerdo A10 con Seguridad (G7) hay dos tipos de token:
 | 1.14 | `GET /api/v1/pedidos/kpis` | F1/F6 KPIs de ventas del Dashboard | rol `ADMIN_VENTAS` |
 | 1.15 | `GET /api/v1/pedidos/pickup` | F1 Bandeja de pedidos para retiro en tienda (Pickup) | rol `ADMIN_VENTAS` o scope `ventas:pedidos:consultar` |
 | 1.16 | `POST /api/v1/pedidos/{pedidoId}/entrega-pickup` | F1 Confirmación de entrega física en mostrador | rol `ADMIN_VENTAS` o scope `ventas:pedidos:estado` |
-| 1.17 | `GET /api/v1/integraciones/productos/pedidos/{orderId}/evidencia-cupon` | F1 Evidencia de cupón para Productos | scope `ventas:pedidos:evidencia-cupon:leer`, solo `promotions-svc` |
 
 ## F1: Ciclo de Vida del Pedido (Responsable: Michael)
 ### 1.1 Crear Pedido
@@ -439,7 +437,7 @@ Marketplace y Chatbot no tienen el scope `ventas:pedidos:consultar`: para mostra
 ```
 - `pago.estado` (agregado 2026-11-04, aditivo): estado real del cobro en `ventas.pago` — `PENDIENTE`, `CONFIRMADO` o `RECHAZADO`; `null` si el pedido no tiene registro de pago (orden de reemplazo). Es independiente de `estado`: un pedido `ANULADO` tiene `CONFIRMADO` si la pasarela confirmó el cobro después de la anulación (1.2), aunque su historial nunca pase por `PAGADO`. M2 lo usa para validar un reembolso (2.6); un consumidor que no lo lea sigue funcionando igual.
 - `envio.tiendaId` solo viene en pedidos `RETAIL` (acuerdo G4).
-- `envio.fechaEstimadaEntrega` es `null` hasta que Despacho envía `DESPACHO_REPROGRAMADO` (ver 1.5).
+- `envio.fechaEstimadaEntrega` es `null` hasta que se crea el despacho. Se toma de `fechaProgramada` en la respuesta de `POST /despachos` (1.13), se actualiza con `DESPACHO_ASIGNADO` (`datos.fechaProgramada`) y con `DESPACHO_REPROGRAMADO` (`datos.nuevaFechaProgramada`), ver 1.5. Cambio aditivo del 2026-12-09.
 
 | HTTP | Código | Cuándo |
 |---|---|---|
@@ -576,7 +574,7 @@ Ambos son opcionales e independientes: solo `desde` trae desde ese día en adela
 
 | `tipo` | Efecto en `pedido.estado` | Actor / motivo |
 |---|---|---|
-| `DESPACHO_ASIGNADO` | Ninguno — sigue `EN_PREPARACION` (capacidad y repartidor reservados, el pedido todavía no salió) | — |
+| `DESPACHO_ASIGNADO` | Ninguno — sigue `EN_PREPARACION` (capacidad y repartidor reservados, el pedido todavía no salió). Si trae `datos.fechaProgramada`, actualiza `pedido.fecha_estimada_entrega` (desde 2026-12-09) | — |
 | `DESPACHO_EN_CAMINO` | `EN_PREPARACION → DESPACHADO` | `SISTEMA_LOGISTICA` |
 | `DESPACHO_ENTREGADO` | `DESPACHADO → ENTREGADO` | `SISTEMA_LOGISTICA` |
 | `DESPACHO_FALLIDO` | Ninguno — intento no definitivo (máx. 2, política de Despacho); queda solo registrado para auditoría | — |
@@ -887,37 +885,6 @@ canal (opcional): `MARKETPLACE` | `CHATBOT` | `RETAIL`.
 | `409` | `PEDIDO_NO_LISTO_PARA_RECOJO` | El paquete no figura en estado listo para entrega (`PAGADO` o `EN_PREPARACION`) |
 
 ---
-
-### 1.17 Evidencia de cupón para Promotions de Productos (G6, contrato H5, 2026-11-27)
-
-- **Endpoint:** `GET /api/v1/integraciones/productos/pedidos/{orderId}/evidencia-cupon`
-- **Descripción:** antes de consumir un cupón, Promotions (G6) consulta aquí la foto comercial que Ventas guardó al crear el pedido, para comprobar que pedido, cliente, reserva, canal, fecha, cupón y líneas corresponden a la intención recibida. Contrato de G6: `apps/promotions-svc/h5/CONTRATO_EVIDENCIA_CUPON_G5.md` y `g5-coupon-snapshot.schema.json`. Solo lectura e idempotente.
-- **Headers:** `Authorization: Bearer <token de servicio de promotions-svc>` con `aud` que incluya `api-ventas` y scope `ventas:pedidos:evidencia-cupon:leer`. Cualquier otro cliente, aunque traiga el scope, recibe `403`. Respuesta con `Cache-Control: no-store`.
-
-```json
-{
-  "order_id": "PED-2026-00981",
-  "commercial_snapshot_ref": "PED-2026-00981",
-  "reservation_id": "11111111-1111-4111-8111-111111111111",
-  "effective_at": "2026-11-21T16:00:00Z",
-  "customer_ref": "22222222-2222-4222-8222-222222222222",
-  "channel_id": "MARKETPLACE",
-  "coupon_code": "ENTRENA5",
-  "lines": [
-    { "sku": "ADI-ENT22-AZU-M", "product_id": "32a4172c-81b2-b643-1d0f-ae66f627f2ef", "quantity": 1, "currency": "PEN", "regular_price": "89.9", "offer_price": null }
-  ]
-}
-```
-
-- `commercial_snapshot_ref` es igual a `order_id`. `effective_at` es la fecha de creación del pedido (UTC). `customer_ref` es el `sub` del cliente en Seguridad.
-- Una línea por SKU (se consolidan cantidades). `regular_price` es el precio unitario cobrado, en texto decimal sin exponente; Ventas no guarda un precio de oferta aparte, así que `offer_price` va en `null`.
-- `reservation_id` es el UUID de la reserva que devolvió Productos.
-
-| HTTP | Código | Cuándo |
-|---|---|---|
-| `401` | `TOKEN_INVALIDO` | Token ausente, inválido o de otra API |
-| `403` | `ACCESO_DENEGADO` | Cliente distinto de `promotions-svc` o sin el scope |
-| `404` | `EVIDENCIA_CUPON_NO_DISPONIBLE` | El pedido no existe, no tiene cupón o todavía no tiene reserva real (UUID) en Productos. G6 deja el consumo pendiente y no descuenta el cupón |
 
 ## Eventos salientes de M1 hacia Marketplace
 
