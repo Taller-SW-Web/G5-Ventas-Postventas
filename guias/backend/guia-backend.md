@@ -522,7 +522,7 @@ Despacho (G2) confirmó que no van a llamar a `PATCH /pedidos/{id}/estado` ni a 
 **Scope: cerrado.** Se reusa `ventas:pedidos:estado` (ya concedido a `modulo-despacho`); no se pide el `despachos:eventos:recibir` que propuso G2 — decisión nuestra, 2026-10-13, ver `integraciones/ACUERDO_G2_DESPACHO.md`.
 
 **Pendiente antes de programarlo** (ya no depende de G2, ver `api-ventas.md` 1.5 y `integraciones/ACUERDO_G2_DESPACHO.md`):
-- Agregar `pedido.fecha_estimada_entrega` al modelo de datos (confirmado necesario, falta la migración) para que `DESPACHO_REPROGRAMADO` la actualice con `datos.nuevaFechaProgramada`.
+- ~~Agregar `pedido.fecha_estimada_entrega` al modelo de datos~~ — **hecho 2026-10-26.** Desde el 2026-12-09 también se llena al crear el despacho (`fechaProgramada`) y con `DESPACHO_ASIGNADO`, además de `DESPACHO_REPROGRAMADO`.
 - ~~Definir la señal interna que marca "paquete sellado y listo"~~ — **construido 2026-10-16:** dos botones del Gestor, ver 1.12/1.13 y 5.11.
 - ~~F2: manejar el `409 Conflict` de Despacho al cancelar un despacho ya `EN_CAMINO`~~ — **construido 2026-10-16** en `AnulacionService`: `RECHAZADA` con motivo `PEDIDO_EN_CAMINO` (ESP-06 CA-06); si Despacho falla por otro motivo (5xx/sin respuesta), la anulación sigue y queda la inconsistencia registrada en el log (ESP-06 CA-05).
 

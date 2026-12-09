@@ -95,7 +95,7 @@ create table ventas.pedido (
     devolucion_id         varchar(30),                             -- solo REEMPLAZO: devolución de M2 (DEV-AAAA-NNNN)
     cambio_pedido_origen  varchar(20),                             -- solo RETAIL con CREDITO_CAMBIO: pedido de la prenda devuelta
     cambio_items_devueltos varchar(1000),                          -- solo RETAIL con CREDITO_CAMBIO: "SKU:cantidad,..."
-    fecha_estimada_entrega timestamptz,                            -- la fija Despacho con DESPACHO_REPROGRAMADO (api-ventas.md 1.5)
+    fecha_estimada_entrega timestamptz,                            -- la fija Despacho al crear el despacho, en DESPACHO_ASIGNADO y en DESPACHO_REPROGRAMADO (api-ventas.md 1.5)
     constraint ck_pedido_canal check (canal in ('MARKETPLACE','CHATBOT','RETAIL')),
     constraint ck_pedido_estado check (estado in
         ('CREADO','PAGADO','EN_PREPARACION','DESPACHADO','ENTREGADO','ANULADO')),
