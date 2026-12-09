@@ -1,7 +1,7 @@
 # Acuerdo con G3 — Chatbot
 Confirmado con el equipo de Chatbot (contacto: Nikol). Última actualización: **2026-12-09**. Registrado en su repo como acuerdo **A15** (issue #9 de `Taller-SW-Web/G3-Chatbot-specs`, PR de sus specs [#12](https://github.com/Taller-SW-Web/G3-Chatbot-specs/pull/12)) y ampliado por los issues #65 a #72 de este repositorio y por la evidencia **A18** de G3.
 
-> **Estado: ✅ INTEGRADO, con 2 temas operativos abiertos.** El contrato está implementado en `servicio-ventas` (M1) y `servicio-postventa` (M2) y G3 lo probó contra producción el 2026-11-26 (checkout, pago, reclamo, devolución y consultas, ver [Prueba conjunta](#prueba-conjunta-2026-11-26)) y el 2026-11-22 (los cinco motivos de reclamo y CSAT, A18). Siguen abiertos el issue #68 (procedimiento de seed/reset de datos de prueba), el #72 (canal directo, ventana de pruebas y búsqueda por `X-Correlation-Id`) y G5-Ventas-Postventas-Backend#85 (texto de `ventas.yaml` sobre la lectura con token de servicio). Ver [Pendiente](#pendiente).
+> **Estado: ✅ INTEGRADO, con 2 temas operativos abiertos.** El contrato está implementado en `servicio-ventas` (M1) y `servicio-postventa` (M2) y G3 lo probó contra producción el 2026-11-26 (checkout, pago, reclamo, devolución y consultas, ver [Prueba conjunta](#prueba-conjunta-2026-11-26)) y el 2026-11-22 (los cinco motivos de reclamo y CSAT, A18). Siguen abiertos el issue #68 (procedimiento de seed/reset de datos de prueba), el #72 (canal directo, ventana de pruebas y búsqueda por `X-Correlation-Id`) y G5-Ventas-Postventas-Backend#85 (texto de `ventas.yaml` sobre la lectura con token de servicio; corregido en `api-ventas.md` 1.13.0 y en el PR del backend, pendiente de merge). Ver [Pendiente](#pendiente).
 
 ## Resumen
 | Aspecto | Valor |
@@ -95,7 +95,8 @@ Evidencia del lado de G3: `docs/evidencia-integracion-g5.md` y `docs/contratos-i
 ## Pendiente
 - **Issue #68 (abierto):** ya entregamos 9 pedidos de prueba (`PED-2026-90101` a `90107`, `90201`, `90202`) y el formato del pago. Falta documentar el procedimiento de seed/reset, confirmar que cada cuenta tiene un pedido en cada estado y el valor vigente de `INTEGRACION_SIMULADA` en Render (el 2026-11-22 estaba en `true`).
 - **Issue #72 (abierto):** ya están el timeout (180 s) y el rate limit. Falta acordar el canal directo, la ventana de pruebas conjuntas, cómo buscamos un `X-Correlation-Id` en nuestros logs y si habrá freeze de despliegues para la demo.
-- **G5-Ventas-Postventas-Backend#85 (abierto):** la descripción de `consultarPedido` en `ventas.yaml` todavía dice que un token de servicio de canal no tiene acceso. Hay que agregar `modulo-chatbot` solo para conciliar un `409 PEDIDO_NO_ANULABLE` (G3-12) y reflejarlo en `api-ventas.md` 1.3.
+- **G5-Ventas-Postventas-Backend#85:** corregido el 2026-12-09 en `api-ventas.md` 1.13.0 (1.3 incluye a `modulo-chatbot` solo para conciliar) y en un PR del backend que cambia la descripción de `consultarPedido` en `ventas.yaml`. Se cierra al mezclar ese PR.
+- **PED-2026-00083 sigue `CREADO` desde el 2026-11-24:** es un pedido del Chatbot que nunca se pagó y tampoco se anuló. Por G3-13 el Chatbot debería haber pedido la anulación (`PAGO_NO_COMPLETADO`) al expirar el checkout. Hay que preguntar a G3 si su outbox falló o si el checkout sigue abierto.
 - **Revisar con el equipo:** `AGENTS.md` punto 5 dice que un cupón rechazado sobre un pedido `PAGADO` no se anula y queda para revisión del Gestor, pero `MensajesProductosService` sí lo anula y pide el reembolso (G3-17). Hay que decidir cuál manda y alinear el otro.
 - ~~Confirmación de Seguridad (G7) de los grants `ventas:pagos:webhook` y `ventas:pedidos:anular` en producción~~ — **hecho:** concedidos el 2026-11-22 y usados en la prueba del 2026-11-26.
 
@@ -109,3 +110,4 @@ Evidencia del lado de G3: `docs/evidencia-integracion-g5.md` y `docs/contratos-i
 - 2026-11-26: Prueba conjunta en producción, 5 casos correctos (ver [Prueba conjunta](#prueba-conjunta-2026-11-26)). G3 actualiza #68 y #72 con lo que falta.
 - 2026-11-27: G7 concede `ventas:pedidos:consultar` a `modulo-chatbot`; la lectura de conciliación responde `200`. G3 abre Backend#85 para que `ventas.yaml` lo refleje.
 - 2026-12-09: Se actualiza este documento con el formato de `ACUERDO_G2_DESPACHO.md` y con todo lo acordado en los issues #65 a #72 que no estaba en el contrato (G3-9 a G3-17).
+- 2026-12-09: Revisión en producción: M1 y M2 `UP`; el chequeo de dependencias de G3 ve G5 Ventas y Postventa `up` en modo real; 44 pedidos `CHATBOT` en todos los estados, 12 reclamos `CHATBOT` y 6 CSAT. `postventa.yaml` coincide con el que fijó G3; `ventas.yaml` solo tiene cambios aditivos (sin subir la versión 1.10.0). Se corrige Backend#85.
