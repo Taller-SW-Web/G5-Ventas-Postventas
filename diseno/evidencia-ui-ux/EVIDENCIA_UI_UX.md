@@ -132,7 +132,7 @@ Medido el 2026-12-09 con Lighthouse en modo *Desktop*, con sesión de Gestor ini
 
 **Prácticas de accesibilidad ya presentes:** botones de solo ícono con `aria-label` (por ejemplo, "Volver a Postventa" o "Cerrar detalle"), filtros con etiqueta visible, íconos decorativos con `alt=""` y secciones con `aria-label`.
 
-**Hallazgos para la siguiente iteración** (de Lighthouse y de la revisión visual):
+**Hallazgos** (de Lighthouse y de la revisión visual), corregidos en A.8:
 1. **Contraste:** el botón naranja con texto blanco tiene una razón de 3.04:1, y los textos grises secundarios (`#868e96`) también quedan por debajo del 4.5:1 que pide WCAG AA. Se corrige oscureciendo el naranja de los botones y el gris secundario en el tema de Mantine.
 2. **Botones de paginación sin nombre accesible** (flechas anterior y siguiente) en Reclamos y Reembolsos: Mantine permite pasar `getControlProps` con `aria-label`.
 3. **Barras de progreso sin nombre** en Dashboard y Reportes: agregar `aria-label` a cada `Progress.Section`.
@@ -140,6 +140,40 @@ Medido el 2026-12-09 con Lighthouse en modo *Desktop*, con sesión de Gestor ini
 5. **Selector sin etiqueta asociada** en Reembolsos: un `Select` de Mantine queda sin `label` ni `aria-label` (Lighthouse, auditoría `label`).
 6. **Texto pequeño en Reembolsos:** la píldora de origen usa letra de 8 px y la tabla de 10–11 px, por debajo de lo que pide `guia_ux_ui/tipografia.md` (14 px para información secundaria).
 7. **Textos cortados en el Dashboard:** la variación de la tarjeta de anulaciones se muestra como "–..", y el badge "Próximo a vencer" del panel prioritario se corta en "Próximo...".
+
+### A.8 Accesibilidad — de 90 a 100 en las cinco pantallas
+- **Problema:** los 7 hallazgos de A.7. Lo más visible: el botón principal con texto blanco sobre naranja (3.04:1), el texto gris secundario por debajo de 4.5:1, flechas de paginación que el lector de pantalla anuncia solo como "botón", letra de 8 px en Reembolsos y badges cortados ("+2...", "Venc...", "Próxi...").
+- **Mejora:**
+  - **Tema de Mantine (todo el portal):**
+    - El botón principal lleva texto ink sobre el naranja (5.82:1), como ya pedía `guia_ux_ui/combinaciones-contraste.md`.
+    - El texto secundario usa ink.4 `#6E695D` (5.47:1).
+    - Los badges y alertas claros oscurecen su texto.
+    - Las flechas de paginación tienen `aria-label` ("Página anterior", "Página siguiente").
+  - **Pantallas:**
+    - Los títulos de sección pasan a `h2` (mismo tamaño visual).
+    - Las barras de progreso y el selector de orden de Reembolsos tienen nombre accesible.
+    - El texto de acento naranja usa `#C2410C` (5.18:1).
+    - Los badges ya no se cortan: en Atención prioritaria del Dashboard, código y fecha van en una sola columna para que la tabla quepa.
+    - Reembolsos sube la letra a un mínimo de 11 a 13 px y ajusta los anchos de columna.
+- **Antes / Después:**
+
+  | Antes | Después |
+  |---|---|
+  | ![Dashboard antes](capturas/a11y-antes-dashboard.png) | ![Dashboard después](capturas/a11y-despues-dashboard.png) |
+  | ![Reembolsos antes](capturas/a11y-antes-reembolsos.png) | ![Reembolsos después](capturas/a11y-despues-reembolsos.png) |
+
+- **Medición:** Lighthouse 12, categoría Accesibilidad, preset *Desktop*. Compilé `main` y la rama con la corrección contra las mismas respuestas de la API, grabadas de producción el 2026-12-09, para comparar con los mismos datos. El "antes" local da los mismos puntajes que la app desplegada (A.7).
+
+  | Pantalla | Antes | Después | Captura |
+  |---|---|---|---|
+  | Atención prioritaria | 96 | **100** | [ver](capturas/lighthouse-despues-prioritarios.png) |
+  | Dashboard | 91 | **100** | [ver](capturas/lighthouse-despues-dashboard.png) |
+  | Calificaciones y reportes | 91 | **100** | [ver](capturas/lighthouse-despues-reportes.png) |
+  | Reclamos | 88 | **100** | [ver](capturas/lighthouse-despues-reclamos.png) |
+  | Reembolsos | 85 | **100** | [ver](capturas/lighthouse-despues-reembolsos.png) |
+
+  **Promedio de Postventa: de 90 a 100.** Lighthouse solo revisa lo que se puede detectar de forma automática: el orden del foco con teclado y el uso con lector de pantalla se revisan a mano.
+- **Implementado en:** [Taller-SW-Web/G5-Ventas-Postventas-Frontend#34](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/pull/34). Al mezclarlo, Vercel lo despliega y se puede repetir la medición sobre la app publicada.
 
 ---
 
