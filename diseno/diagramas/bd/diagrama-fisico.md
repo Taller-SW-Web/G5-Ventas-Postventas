@@ -51,7 +51,7 @@ erDiagram
         uuid id_vendedor "referencia sin FK, null"
         bigint id_direccion_entrega "referencia sin FK, null"
         varchar(40) tienda_id "null, solo RETAIL"
-        timestamptz fecha_estimada_entrega "null, la fija Despacho con DESPACHO_REPROGRAMADO (api-ventas.md 1.5)"
+        timestamptz fecha_estimada_entrega "null, la fija Despacho al crear el despacho, en DESPACHO_ASIGNADO y en DESPACHO_REPROGRAMADO (api-ventas.md 1.5)"
     }
     DETALLE_PEDIDO {
         bigint id PK "identity, not null"

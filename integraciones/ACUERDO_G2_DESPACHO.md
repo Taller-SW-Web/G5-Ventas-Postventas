@@ -29,7 +29,7 @@ Confirmado con el equipo de Despacho. Última actualización: **2026-12-08**.
 ### Efecto de cada evento en el pedido
 | Evento de G2 | Efecto en Ventas | ¿Aviso a Marketplace (H-05)? |
 |---|---|---|
-| `DESPACHO_ASIGNADO` | Solo se registra (auditoría) | No |
+| `DESPACHO_ASIGNADO` | Guarda `datos.fechaProgramada` en `pedido.fecha_estimada_entrega` (D18); el estado no cambia | No |
 | `DESPACHO_EN_CAMINO` | `EN_PREPARACION → DESPACHADO` | **Sí** |
 | `DESPACHO_ENTREGADO` | `DESPACHADO → ENTREGADO` | **Sí** |
 | `DESPACHO_REPROGRAMADO` | Actualiza `pedido.fecha_estimada_entrega` con `datos.nuevaFechaProgramada`; el estado no cambia | **Sí** |
@@ -59,6 +59,7 @@ El actor del historial es siempre `SISTEMA_LOGISTICA` (ESP-03).
 | D15 | **Idempotencia del webhook por `idEvento`:** un evento repetido (mismo `idEvento`) responde `200` sin cambios. Se registra en `ventas.evento_recibido` con el prefijo `G2:` y origen `SISTEMA_LOGISTICA`. | `EventoDespachoService.java` |
 | D16 | **Relación con Marketplace (H-05):** `DESPACHO_EN_CAMINO`, `DESPACHO_ENTREGADO` y `DESPACHO_REPROGRAMADO` de pedidos `MARKETPLACE` generan el aviso `ShipmentStatusUpdated` hacia G1 (reintento con el mismo `eventId`). Despacho solo emite su evento una vez; el reintento hacia Marketplace es responsabilidad de Ventas. Las órdenes de reemplazo (F3) no se avisan a Marketplace. | `ACUERDO_G1_MARKETPLACE.md` H-05; `api-ventas.md` 1.10 |
 | D17 | **Timeouts:** G2 pidió al menos 15 s porque su gateway tarda hasta 10 s; M1 usa 10 s de conexión y 20 s de lectura para todas sus llamadas HTTP. | `servicio-ventas/application.yml` |
+| D18 | **Fecha estimada de entrega desde el inicio:** al crear el despacho se guarda `fechaProgramada` de la respuesta de `POST /despachos` en `pedido.fecha_estimada_entrega`; `DESPACHO_ASIGNADO` la actualiza con `datos.fechaProgramada` y `DESPACHO_REPROGRAMADO` con `datos.nuevaFechaProgramada` (D3). Así el portal y Marketplace (Mis pedidos y aviso H-05) muestran la fecha desde que el pedido sale. G2 no cambia nada: ya enviaba esos campos. Probado el 2026-12-09 (PED-2026-00134). | `DespachoPedidoService.java`; `EventoDespachoService.java`; `api-ventas.md` 1.3 y 1.5 |
 
 ## Prueba conjunta (2026-11-27)
 Prueba manual con G2 en producción (Render), con tokens reales de Seguridad. Los 5 casos salieron como se esperaba:
@@ -93,3 +94,4 @@ Nada. El acuerdo está cerrado y todas las tareas de implementación están term
 - 2026-12-03: Primer `422 DESP_ERROR_SIN_COBERTURA` en producción (PED-2026-00109, distrito inválido). Se corrige el distrito y se vuelve a sellar (D13).
 - 2026-12-04: El PED-2026-00109 llega a `ENTREGADO` por eventos reales de G2; sus avisos H-05 se entregan a Marketplace, ya con `X-Correlation-Id` por intento.
 - 2026-12-08: Se actualiza este documento: acuerdo **cerrado e integrado**, sin pendientes.
+- 2026-12-09: La fecha programada de G2 se usa como fecha estimada de entrega desde la creación del despacho y en `DESPACHO_ASIGNADO` (D18). Se activa la validación de token en el gateway de G5; para G2 no cambia nada (sigue con el token de `modulo-despacho`).

@@ -1,6 +1,6 @@
 # Contrato de API (OpenAPI / REST) — Microservicio M1: Ventas y Pedidos
 
-**Versión:** 1.13.0
+**Versión:** 1.14.0
 
 **Fecha:** Octubre 2026
 
@@ -14,7 +14,8 @@
 
 | Versión | Fecha | Cambio |
 |---|---|---|
-| 1.13.0 | 2026-12-09 | 1.3: `modulo-chatbot` puede leer un pedido con su token de servicio y el scope `ventas:pedidos:consultar`, solo para conciliar una anulación tras `409 PEDIDO_NO_ANULABLE` (acuerdo G3-12, issue G5-Ventas-Postventas-Backend#85). Nunca para mostrarle datos al cliente. |
+| 1.14.0 | 2026-12-09 | 1.3: `modulo-chatbot` puede leer un pedido con su token de servicio y el scope `ventas:pedidos:consultar`, solo para conciliar una anulación tras `409 PEDIDO_NO_ANULABLE` (acuerdo G3-12, issue G5-Ventas-Postventas-Backend#85). Nunca para mostrarle datos al cliente. |
+| 1.13.0 | 2026-12-09 | Aditivo: `envio.fechaEstimadaEntrega` (1.3) se llena desde la creación del despacho con `fechaProgramada` de G2 y se actualiza con `DESPACHO_ASIGNADO` y `DESPACHO_REPROGRAMADO` (1.5). |
 | 1.12.0 | 2026-11-26 | Acuerdo con Retail (G4) y Productos (G6), reemplaza R9: los pedidos `RETAIL` (también los registrados sin conexión) reservan y confirman stock en Productos como los demás canales; siguen naciendo `PAGADO`/`ENTREGADO`. 1.1: nuevo método `CREDITO_CAMBIO` para el cambio de prenda en tienda, con `montoCreditoCambio`, `pedidoOrigenId` e `itemsDevueltos`; Postventa reintegra la prenda devuelta (evento `pedido.entregado` con `datos.cambioTienda`). Nuevo 1.4c: búsqueda por DNI/RUC o código para `modulo-retail` con el scope `ventas:pedidos:buscar-documento`. |
 | 1.11.0 | 2026-11-20 | 1.3: Retail (`modulo-retail`) puede consultar con su scope `ventas:pedidos:consultar`, pero solo sus pedidos (canal `RETAIL` o con retiro en tienda); los demás responden `404 PEDIDO_NO_ENCONTRADO` (aclaración pedida por G7). |
 | 1.10.0 | 2026-11-05 | Nuevos 1.15 (bandeja pickup) y 1.16 (confirmación entrega pickup) con scopes ventas:pedidos:consultar y ventas:pedidos:estado para Retail (acuerdo G4). 1.1: campo opcional comprobanteReferencia en pago.
@@ -438,7 +439,7 @@ Marketplace no tiene el scope `ventas:pedidos:consultar`. Para mostrarle el esta
 ```
 - `pago.estado` (agregado 2026-11-04, aditivo): estado real del cobro en `ventas.pago` — `PENDIENTE`, `CONFIRMADO` o `RECHAZADO`; `null` si el pedido no tiene registro de pago (orden de reemplazo). Es independiente de `estado`: un pedido `ANULADO` tiene `CONFIRMADO` si la pasarela confirmó el cobro después de la anulación (1.2), aunque su historial nunca pase por `PAGADO`. M2 lo usa para validar un reembolso (2.6); un consumidor que no lo lea sigue funcionando igual.
 - `envio.tiendaId` solo viene en pedidos `RETAIL` (acuerdo G4).
-- `envio.fechaEstimadaEntrega` es `null` hasta que Despacho envía `DESPACHO_REPROGRAMADO` (ver 1.5).
+- `envio.fechaEstimadaEntrega` es `null` hasta que se crea el despacho. Se toma de `fechaProgramada` en la respuesta de `POST /despachos` (1.13), se actualiza con `DESPACHO_ASIGNADO` (`datos.fechaProgramada`) y con `DESPACHO_REPROGRAMADO` (`datos.nuevaFechaProgramada`), ver 1.5. Cambio aditivo del 2026-12-09.
 
 | HTTP | Código | Cuándo |
 |---|---|---|
@@ -575,7 +576,7 @@ Ambos son opcionales e independientes: solo `desde` trae desde ese día en adela
 
 | `tipo` | Efecto en `pedido.estado` | Actor / motivo |
 |---|---|---|
-| `DESPACHO_ASIGNADO` | Ninguno — sigue `EN_PREPARACION` (capacidad y repartidor reservados, el pedido todavía no salió) | — |
+| `DESPACHO_ASIGNADO` | Ninguno — sigue `EN_PREPARACION` (capacidad y repartidor reservados, el pedido todavía no salió). Si trae `datos.fechaProgramada`, actualiza `pedido.fecha_estimada_entrega` (desde 2026-12-09) | — |
 | `DESPACHO_EN_CAMINO` | `EN_PREPARACION → DESPACHADO` | `SISTEMA_LOGISTICA` |
 | `DESPACHO_ENTREGADO` | `DESPACHADO → ENTREGADO` | `SISTEMA_LOGISTICA` |
 | `DESPACHO_FALLIDO` | Ninguno — intento no definitivo (máx. 2, política de Despacho); queda solo registrado para auditoría | — |
