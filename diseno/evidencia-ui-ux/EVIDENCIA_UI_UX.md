@@ -164,16 +164,16 @@ Medido el 2026-12-09 con Lighthouse en modo *Desktop*, con sesión de Gestor ini
 
 - **Medición:** Lighthouse 12, categoría Accesibilidad, preset *Desktop*. Compilé `main` y la rama con la corrección contra las mismas respuestas de la API, grabadas de producción el 2026-12-09, para comparar con los mismos datos. El "antes" local da los mismos puntajes que la app desplegada (A.7).
 
-  | Pantalla | Antes | Después | Captura |
+  | Pantalla | Antes | Después (local) | Después (producción, 2026-12-10) |
   |---|---|---|---|
-  | Atención prioritaria | 96 | **100** | [ver](capturas/lighthouse-despues-prioritarios.png) |
-  | Dashboard | 91 | **100** | [ver](capturas/lighthouse-despues-dashboard.png) |
-  | Calificaciones y reportes | 91 | **100** | [ver](capturas/lighthouse-despues-reportes.png) |
-  | Reclamos | 88 | **100** | [ver](capturas/lighthouse-despues-reclamos.png) |
-  | Reembolsos | 85 | **100** | [ver](capturas/lighthouse-despues-reembolsos.png) |
+  | Atención prioritaria | 96 | **100** ([ver](capturas/lighthouse-despues-prioritarios.png)) | **100** ([ver](capturas/lighthouse-prod-prioritarios.png)) |
+  | Dashboard | 91 | **100** ([ver](capturas/lighthouse-despues-dashboard.png)) | **100** ([ver](capturas/lighthouse-prod-dashboard.png)) |
+  | Calificaciones y reportes | 91 | **100** ([ver](capturas/lighthouse-despues-reportes.png)) | **100** ([ver](capturas/lighthouse-prod-reportes.png)) |
+  | Reclamos | 88 | **100** ([ver](capturas/lighthouse-despues-reclamos.png)) | **100** ([ver](capturas/lighthouse-prod-reclamos.png)) |
+  | Reembolsos | 85 | **100** ([ver](capturas/lighthouse-despues-reembolsos.png)) | **100** ([ver](capturas/lighthouse-prod-reembolsos.png)) |
 
   **Promedio de Postventa: de 90 a 100.** Lighthouse solo revisa lo que se puede detectar de forma automática: el orden del foco con teclado y el uso con lector de pantalla se revisan a mano.
-- **Implementado en:** [Taller-SW-Web/G5-Ventas-Postventas-Frontend#34](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/pull/34). Al mezclarlo, Vercel lo despliega y se puede repetir la medición sobre la app publicada.
+- **Implementado en:** [Taller-SW-Web/G5-Ventas-Postventas-Frontend#34](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/pull/34), mezclado y desplegado en Vercel el 2026-12-09. El 2026-12-10 se repitió la medición sobre la app publicada, con sesión de Gestor: las cinco pantallas dan 100, igual que en local.
 
 ---
 
