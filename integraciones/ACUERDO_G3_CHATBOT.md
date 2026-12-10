@@ -1,7 +1,7 @@
 # Acuerdo con G3 — Chatbot
-Confirmado con el equipo de Chatbot (contacto: Nikol). Última actualización: **2026-12-09**. Registrado en su repo como acuerdo **A15** (issue #9 de `Taller-SW-Web/G3-Chatbot-specs`, PR de sus specs [#12](https://github.com/Taller-SW-Web/G3-Chatbot-specs/pull/12)) y ampliado por los issues #65 a #72 de este repositorio y por la evidencia **A18** de G3.
+Confirmado con el equipo de Chatbot (contacto: Nikol). Responsable de G5: Fabrizio (@FABROX-debug). Última actualización: **2026-12-10**. Registrado en su repo como acuerdo **A15** (issue #9 de `Taller-SW-Web/G3-Chatbot-specs`, PR de sus specs [#12](https://github.com/Taller-SW-Web/G3-Chatbot-specs/pull/12)) y ampliado por los issues #65 a #72 de este repositorio y por la evidencia **A18** de G3.
 
-> **Estado: ✅ INTEGRADO, con 2 temas operativos abiertos.** El contrato está implementado en `servicio-ventas` (M1) y `servicio-postventa` (M2) y G3 lo probó contra producción el 2026-11-26 (checkout, pago, reclamo, devolución y consultas, ver [Prueba conjunta](#prueba-conjunta-2026-11-26)) y el 2026-11-22 (los cinco motivos de reclamo y CSAT, A18). Siguen abiertos el issue #68 (procedimiento de seed/reset de datos de prueba), el #72 (canal directo, ventana de pruebas y búsqueda por `X-Correlation-Id`) y G5-Ventas-Postventas-Backend#85 (texto de `ventas.yaml` sobre la lectura con token de servicio; corregido en `api-ventas.md` 1.13.0 y en el PR del backend, pendiente de merge). Ver [Pendiente](#pendiente).
+> **Estado: ✅ INTEGRADO.** El contrato está implementado en `servicio-ventas` (M1) y `servicio-postventa` (M2). G3 lo probó contra producción el 2026-11-22 (los cinco motivos de reclamo y CSAT, A18) y el 2026-11-26 (checkout, pago, reclamo, devolución y consultas, ver [Prueba conjunta](#prueba-conjunta-2026-11-26)), y siguió creando pedidos reales el 2026-12-09 (ver [Evidencia en producción](#evidencia-en-producción-2026-12-10)). Backend#85 quedó cerrado con `ventas.yaml` 1.11.0. Los issues #68 y #72 se respondieron el 2026-12-10 y esperan que G3 los cierre. Ver [Pendiente](#pendiente).
 
 ## Resumen
 | Aspecto | Valor |
@@ -92,11 +92,24 @@ Corrida de G3 contra G5 real (26/11 21:10–21:29 Lima), con token de cliente y 
 
 Evidencia del lado de G3: `docs/evidencia-integracion-g5.md` y `docs/contratos-integracion.md` §2.10 de `Taller-SW-Web/G3-Chatbot-specs`.
 
+## Evidencia en producción (2026-12-10)
+Capturas de nuestro lado, tomadas con sesión de Gestor y en modo de solo lectura. Las del 26/11 tienen los mismos códigos que registra G3 en su `docs/evidencia-integracion-g5.md`. En las de G3 del 09/12 se taparon el correo y el teléfono reales del cliente.
+
+| Qué muestra | Captura |
+|---|---|
+| El chequeo de dependencias de G3 ve a G5 Ventas (`sales`) y Postventa (`postventa`) `up` en modo `http` (respuesta `401` sin token, como corresponde) | [g3-health-dependencias.png](evidencia-g3/g3-health-dependencias.png) |
+| Bandeja de pedidos filtrada por canal Chatbot: 49 pedidos, con los creados por G3 el 09/12 | [pedidos-canal-chatbot.png](evidencia-g3/pedidos-canal-chatbot.png) |
+| CP-01/CP-02: `PED-2026-00095`, canal Chatbot, `CREADO → PAGADO`, pago confirmado, actor "Pasarela de pagos" | [pedido-chatbot-PED-2026-00095.png](evidencia-g3/pedido-chatbot-PED-2026-00095.png) |
+| CP-03: `REC-2026-0015`, tipo/canal "Reclamo · Chatbot", en plazo | [reclamo-chatbot-REC-2026-0015.png](evidencia-g3/reclamo-chatbot-REC-2026-0015.png) |
+| CP-04: `DEV-2026-0030`, canal Chatbot, con evidencia adjunta | [devolucion-chatbot-DEV-2026-0030.png](evidencia-g3/devolucion-chatbot-DEV-2026-0030.png) |
+| Compra de G3 del 09/12: `PED-2026-00139`, `CREADO → PAGADO` en 2 minutos | [pedido-chatbot-PED-2026-00139.png](evidencia-g3/pedido-chatbot-PED-2026-00139.png) |
+| Anulación automática del Chatbot del 09/12: `PED-2026-00144`, `CREADO → ANULADO`, responsable "Chatbot", motivo `PAGO_NO_COMPLETADO` (G3-13) | [pedido-chatbot-PED-2026-00144.png](evidencia-g3/pedido-chatbot-PED-2026-00144.png) |
+
 ## Pendiente
-- **Issue #68 (abierto):** ya entregamos 9 pedidos de prueba (`PED-2026-90101` a `90107`, `90201`, `90202`) y el formato del pago. `INTEGRACION_SIMULADA` sigue en `true` en Render (confirmado por Michael el 2026-12-09) porque Productos sigue simulado; Despacho, Marketplace y Postventa funcionan en real con sus propias variables (`DESPACHO_SIMULADO`, `MARKETPLACE_SIMULADO` y `POSTVENTA_SIMULADO`). Falta documentar el procedimiento de seed/reset y confirmar que cada cuenta tiene un pedido en cada estado.
-- **Issue #72 (abierto):** ya están el timeout (180 s) y el rate limit. Falta acordar el canal directo, la ventana de pruebas conjuntas, cómo buscamos un `X-Correlation-Id` en nuestros logs y si habrá freeze de despliegues para la demo.
-- **G5-Ventas-Postventas-Backend#85:** corregido el 2026-12-09 en `api-ventas.md` 1.14.0 (1.3 incluye a `modulo-chatbot` solo para conciliar) y en el PR Backend#94, que cambia la descripción de `consultarPedido` y sube `ventas.yaml` a 1.11.0. Se cierra al mezclar ese PR.
-- **PED-2026-00083 (resuelto):** pedido del Chatbot que quedó `CREADO` desde el 2026-11-24 sin pagarse ni anularse. El Gestor (Michael) lo anuló el 2026-12-09. Falta que G3 confirme si a su outbox le faltó pedir la anulación (`PAGO_NO_COMPLETADO`, G3-13) o si queda alguna prueba pendiente.
+- **Issue #68 (respondido el 2026-12-10, esperando a G3):** se informó qué estados cubre cada cuenta de prueba (la A cubre 5 de 6; la B, `ENTREGADO` y `PAGADO`), cómo conseguir pedidos nuevos sin script de seed y que `INTEGRACION_SIMULADA` sigue en `true` (Productos simulado). Falta que G3 confirme cuál es el `clienteId` de su cuenta B: `PED-2026-90203` tiene uno distinto (`1abe38d1…`) del de 90201 y 90202 (`5068e541…`).
+- **Issue #72 (respondido el 2026-12-10, esperando a G3):** contacto por WhatsApp con el responsable de G5, prueba de confirmación propuesta para el 10/12, reporte de errores con código, hora UTC y endpoint (M1 y M2 no guardan el `X-Correlation-Id` en los logs), y freeze de M1 y M2 desde que esa prueba salga bien hasta la demo.
+- ~~G5-Ventas-Postventas-Backend#85~~ — **cerrado el 2026-12-09:** Backend#94 corrige la descripción de `consultarPedido` y sube `ventas.yaml` a 1.11.0 (desplegado), y `api-ventas.md` pasa a 1.14.0.
+- **PED-2026-00083 (resuelto):** pedido del Chatbot que quedó `CREADO` desde el 2026-11-24 sin pagarse ni anularse. El Gestor (Michael) lo anuló el 2026-12-09. El mismo día G3 anuló solo `PED-2026-00144` con `PAGO_NO_COMPLETADO`, así que su outbox ya hace la anulación; se les preguntó en #68 por qué falló con el 00083.
 - **Revisar con el equipo:** `AGENTS.md` punto 5 dice que un cupón rechazado sobre un pedido `PAGADO` no se anula y queda para revisión del Gestor, pero `MensajesProductosService` sí lo anula y pide el reembolso (G3-17). Hay que decidir cuál manda y alinear el otro.
 - ~~Confirmación de Seguridad (G7) de los grants `ventas:pagos:webhook` y `ventas:pedidos:anular` en producción~~ — **hecho:** concedidos el 2026-11-22 y usados en la prueba del 2026-11-26.
 
@@ -112,3 +125,5 @@ Evidencia del lado de G3: `docs/evidencia-integracion-g5.md` y `docs/contratos-i
 - 2026-12-09: Se actualiza este documento con el formato de `ACUERDO_G2_DESPACHO.md` y con todo lo acordado en los issues #65 a #72 que no estaba en el contrato (G3-9 a G3-17).
 - 2026-12-09: Revisión en producción: M1 y M2 `UP`; el chequeo de dependencias de G3 ve G5 Ventas y Postventa `up` en modo real; 44 pedidos `CHATBOT` en todos los estados, 12 reclamos `CHATBOT` y 6 CSAT. `postventa.yaml` coincide con el que fijó G3; `ventas.yaml` solo tiene cambios aditivos (sin subir la versión 1.10.0). Se corrige Backend#85.
 - 2026-12-09: Michael confirma `INTEGRACION_SIMULADA=true` (Productos simulado) y anula `PED-2026-00083`. `ventas.yaml` pasa a 1.11.0 y `api-ventas.md` a 1.14.0.
+- 2026-12-09: G3 crea pedidos nuevos por el Chatbot (`PED-2026-00135` a `00144`): pagados y anulados automáticamente con `PAGO_NO_COMPLETADO`.
+- 2026-12-10: Fabrizio pasa a ser el responsable de G5 para el Chatbot. Se responden los issues #68 y #72 y se agrega la [evidencia en producción](#evidencia-en-producción-2026-12-10).
