@@ -358,7 +358,7 @@ Cada responsable actualiza sus entidades para que coincidan con estas columnas y
 |---|---|---|---|
 | H9 | `ventas.historial_estado.actor` (CHECK) | Se agrega `SISTEMA_PRODUCTOS` a los valores permitidos | Michael (**ya aplicado** — ya está en `ActorHistorial.java` y `MaquinaEstados.java`) |
 | H9 | `ventas.evento_recibido.origen` (CHECK) | Se agrega `SISTEMA_PRODUCTOS` | Michael (**ya aplicado**) |
-| H9 | `ventas.pedido.reserva_id` | Columna `varchar(100)`, null mientras la reserva está pendiente o en `RETAIL` | Michael (**ya aplicado** — `Pedido.java` ya la usa) |
+| H9 | `ventas.pedido.reserva_id` | Columna `varchar(100)`, identificador cuando lo devuelve Productos; puede existir sin confirmación/consumo. Retail también solicita reserva desde el acuerdo del 26/11 | Michael (**ya aplicado** — `Pedido.java` ya la usa) |
 | H10 | `ventas.pedido.tienda_id` | Columna `varchar(40)`, null salvo `RETAIL` | Michael (**corregido 2026-10-12** — `Pedido.java` y `CrearPedidoService` ya la usan, dejó de guardarse dentro de `direccion`) |
 | H10 | `ventas.pago.monto_efectivo`, `monto_tarjeta`, `fecha_venta` | Columnas nuevas para `RETAIL` con `metodoPago: MIXTO` o venta sin conexión | Michael (**corregido 2026-10-12** — `Pago.java` y `CrearPedidoService` ya las guardan) — **falta confirmar con Michael si ya aplicó el `ALTER TABLE` sobre la Supabase real**, no solo en la entidad |
 | H11 | `postventa.devolucion.fecha_registro`, `fecha_resolucion`, `referencia_operacion` | Columnas nuevas (ver script en 7.6) | Joseph — **aplicado en Supabase el 2026-10-12**, `Devolucion.java` ya las usa |
@@ -455,12 +455,13 @@ Pasos del service, en este orden:
    - `contacto.tipoDocumento`/`numeroDocumento` contra la tabla de regex (igual que antes).
    - Al menos `telefono` o `email`.
    - **Si `canal` no es `RETAIL`:** `envio` obligatorio con `direccion`, `distrito` y `destinatario`.
-   - **Si `canal` es `RETAIL`:** `envio.tiendaId` obligatorio (el resto de `envio` se ignora); `pago.metodoPago` debe ser `EFECTIVO`, `TARJETA_POS` o `MIXTO`; `referenciaOperacion` obligatorio salvo `EFECTIVO`; con `MIXTO`, `montoEfectivo` + `montoTarjeta` deben sumar `total`; si viene `fechaVenta`, no puede ser futura ni tener más de 72 h (400 `FECHA_VENTA_FUERA_DE_RANGO`).
+   - **Si `canal` es `RETAIL`:** `envio.tiendaId` obligatorio (el resto de `envio` se ignora); `pago.metodoPago` debe ser `EFECTIVO`, `TARJETA_POS`, `MIXTO` o `CREDITO_CAMBIO`; `referenciaOperacion` es obligatoria con `TARJETA_POS` o `MIXTO`, y con `CREDITO_CAMBIO` si `montoTarjeta` > 0; con `MIXTO`, `montoEfectivo` + `montoTarjeta` deben sumar `total`; si viene `fechaVenta`, no puede ser futura ni tener más de 72 h (400 `FECHA_VENTA_FUERA_DE_RANGO`).
+   - **Ampliación del 26/11:** `CREDITO_CAMBIO` admite crédito más diferencia en efectivo/tarjeta y exige pedido original entregado e ítems devueltos válidos. M2 procesa `datos.cambioTienda` en la entrega. Ver API 1.1 y el acuerdo G4; no tratar este caso como una venta con tarjeta sin crédito.
    - `pago.subtotal` = suma de ítems; `pago.total = subtotal − descuentoCupon + costoEnvio`. Si no cuadra: 400 `MONTOS_INCONSISTENTES`.
 3. Buscar por `Idempotency-Key`: si ya existe un pedido con esa clave y el **mismo** cuerpo, se devuelve ese pedido (`creado = false`, 200). Con cuerpo distinto: 409 `IDEMPOTENCY_KEY_REUSED`.
 4. **Reserva de stock — distinto según el canal:**
    - **Marketplace y Chatbot:** `ProductosClient.reservar(clave, clienteId, items)` antes de guardar el pedido. La respuesta es asíncrona (`202 Accepted` solo admite el comando); el resultado real (confirmada o rechazada) llega después por `po.sales.q` y lo procesa `ResultadoReservaService` — ver más abajo. **No** hay una validación síncrona de `ITEM_SIN_DISPONIBILIDAD` en la creación: el pedido se guarda igual y se anula después si Productos rechaza.
-   - **Retail:** no se reserva nada — el POS ya vendió en tienda. La `Idempotency-Key` sirve de referencia para cuando llegue el resultado de la conciliación offline (acuerdo G4, R9).
+   - **Retail:** M1 solicita reserva y confirma consumo al recibir el resultado favorable de Productos, también en offline (acuerdo 26/11, sustituye R9). El POS no repite el descuento. La clave estable evita duplicar el pedido; un ID de reserva no acredita por sí solo consumo real confirmado.
 5. En una sola transacción (`registrar(...)`):
    - **Estado inicial:** `CREADO` para Marketplace/Chatbot; `PAGADO` para `RETAIL` (el cobro ya pasó por el POS).
    - Guardar `pedido`: `fecha` = la fecha real, salvo `RETAIL` con `fechaVenta`, que usa esa fecha; `codigo` temporal (3.5) y se reemplaza tras el `saveAndFlush`; `id_cliente` = `contacto.clienteId` (UUID, **no** un número final — ver H7).
@@ -652,7 +653,7 @@ if (pedido.getCanal() != CanalVenta.RETAIL && pedido.getReservaId() != null) {
 }
 ```
 
-- `RETAIL` nunca reserva stock (acuerdo G4, R9), por eso queda excluido.
+- **Fragmento histórico anterior al 26/11:** no usar la exclusión por canal `RETAIL` de este ejemplo para deducir que Retail nunca reserva. La creación Retail sí solicita reserva desde API 1.12.0. Una anulación y su eventual liberación se rigen por el estado y el contrato aplicable, sin duplicar inventario desde el POS.
 - Si `reservaId` todavía no llegó (la respuesta de Productos es async, ver 5.3), no hace nada ahora: cuando `ResultadoReservaService` procese la confirmación tardía sobre un pedido ya `ANULADO`, libera solo (ver el `switch` de `aplicar(...)` en `ResultadoReservaService`, caso `ANULADO → Accion.LIBERAR`).
 
 **También pendiente:** antes de ejecutar la anulación, consultar a Seguridad (`GET /usuarios/{clienteId}`, scope `usuarios:leer`) que la cuenta del cliente siga activa — acuerdo A10, ver `AGENTS.md` sección 2 punto 11.
