@@ -142,12 +142,17 @@ G5-Ventas-Postventas/
 ├── .gitignore
 │
 ├── arquitectura/
-│   ├── c4-nivel-1-contexto-ventas-postventa.md
-│   ├── c4-nivel-2-contenedores-ventas-postventa.md
-│   ├── c4-nivel-3-componentes-ventas-postventa.md
-│   └── adr/                       # Registro de decisiones arquitecturales (ADR)
-│       ├── README.md
-│       └── ADR-004-fuente-verdad-contratos-api.md
+│   ├── Arquitectura.md            # Documento maestro de arquitectura final (Hito 6)
+│   ├── c4-nivel-1-contexto.md
+│   ├── c4-nivel-2-contenedores.md
+│   ├── c4-nivel-3-componentes.md
+│   ├── c4-despliegue-h6.md
+│   ├── comunicacion-modulos.md
+│   ├── diagramas/                 # Diagramas C4 y de despliegue en SVG ortogonal
+│   ├── drawio/                    # Fuentes editables (.drawio) de cada diagrama
+│   ├── fuentes/                   # Generador reproducible (generar_diagramas.py)
+│   └── adr/                       # Registro de decisiones arquitecturales (ADR-001 a ADR-007)
+│       └── README.md
 │
 ├── integraciones/                 # Acuerdos confirmados con otros módulos del curso
 │   ├── ACUERDO_G1_MARKETPLACE.md

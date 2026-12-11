@@ -1,7 +1,7 @@
 # Arquitectura Final — Módulo D: Ventas y Postventa (Grupo 5)
 
 **Versión:** 2.0 (Hito 6 — cierre de integraciones y despliegue en producción)  
-**Fecha:** 2026-12-10  
+**Fecha:** 2026-12-11  
 **Alcance:** Estado real implementado y desplegado de los repositorios `G5-Ventas-Postventas` (specs), `G5-Ventas-Postventas-Backend` (`f50f42e`) y `G5-Ventas-Postventas-Frontend` (`305c809`).
 
 ---
@@ -14,7 +14,7 @@ El Módulo D (Ventas y Postventa) centraliza el ciclo de vida completo de los pe
 - **Microservicio M2 (`servicio-postventa`, esquema `postventa`):** devoluciones y cambios con recepción física y evidencias (F3), reembolsos idempotentes (F4), encuestas de satisfacción CSAT (F5), Libro de Reclamaciones y dashboard operativo (F6).
 - **Soporte de plataforma:** `api-gateway` (enrutamiento del navegador, CORS, trazabilidad `X-Correlation-Id` y validación JWT RS256), `simulador-pasarela` (cobro simulado para Marketplace y reembolsos F4) y `frontend` SPA en React + TypeScript + Mantine UI (Portal del Gestor y Vista Cliente).
 
-La arquitectura sigue el patrón **Database-per-Service** sobre PostgreSQL (Supabase) con dos esquemas estrictamente aislados (`ventas` y `postventa`, sin claves foráneas ni `JOIN` cruzados). La comunicación entre M1 y M2 se realiza por mensajería asíncrona con patrón **Transactional Outbox** (`ventas.outbox_evento` → CloudAMQP / RabbitMQ → `postventa.evento_recibido`, con respaldo HTTP interno) y llamadas HTTP autenticadas S2S cuando la operación exige respuesta inmediata (solicitud de reembolso y orden de reemplazo).
+La arquitectura sigue el patrón **Database-per-Service** sobre PostgreSQL (Supabase) con dos esquemas estrictamente aislados (`ventas` y `postventa`, sin claves foráneas ni `JOIN` cruzados). La comunicación de eventos entre M1 y M2 usa el patrón **Transactional Outbox** (`ventas.outbox_evento` → HTTP `POST /api/v2/eventos` → `postventa.evento_recibido`, con `EVENTOS_ASINCRONOS=false` en producción; el transporte por RabbitMQ/CloudAMQP quedó implementado y probado en Hito 5, pero no activado para este cierre) y llamadas HTTP autenticadas S2S cuando la operación exige respuesta inmediata (solicitud de reembolso y orden de reemplazo).
 
 ---
 
@@ -38,19 +38,19 @@ Todos los diagramas son SVG ortogonales generados de forma reproducible desde [`
 1. **Aislamiento de datos (RNF-07):** `servicio-ventas` accede únicamente al esquema `ventas` y `servicio-postventa` únicamente al esquema `postventa`. Los snapshots de datos de pedido que M2 necesita se replican por eventos (`pedido.pagado`, `pedido.entregado`, `pedido.anulado`) o se consultan vía HTTP (`GET /api/v1/pedidos/{id}`).
 2. **F2 pertenece a M1:** las anulaciones (`ventas.anulacion`) y su autorización administrativa se resuelven en `servicio-ventas`, porque modifican la máquina de estados del pedido y coordinan la cancelación del despacho (G2) y la liberación de stock (G6).
 3. **Los cambios (F3) no acoplan M2 con Despacho:** cuando el Gestor aprueba un `CAMBIO` en M2, `servicio-postventa` invoca `POST /api/v1/pedidos/reemplazos` en M1. M1 crea un pedido de `tipo = REEMPLAZO` sin cobro, reserva stock en G6 y gestiona el despacho con G2 por el flujo estándar. M2 nunca invoca a G2.
-4. **Doble vía de acceso (navegador vs. S2S):** el frontend consume siempre `g5-api-gateway.onrender.com`. Los backends de los demás módulos (G1, G2, G3, G4, G6) llaman directamente a las URLs de M1 y M2 para evitar retos de Cloudflare WAF en el plan gratuito de Render; M1 y M2 ejecutan validación JWT completa (firma RS256 contra JWKS de G7, `iss`, `exp`, `aud` contenida, `roles` y `scope`).
+4. **Doble vía de acceso (API Gateway vs. S2S directo):** el frontend, **G1 (Marketplace)** y **G4 (Retail)** consumen siempre a través de `g5-api-gateway.onrender.com` (donde además se ejecutaron las pruebas OWASP). En cambio, **G3 (Chatbot)**, **G2 (Despacho)** y **G6 (Productos — `promotions-svc`, evidencia de cupón `1.17`)** llaman directamente a las URLs de M1 y M2; M1 y M2 ejecutan validación JWT completa (firma RS256 contra JWKS de G7, `iss`, `exp`, `aud` contenida, `roles` y `scope`).
 5. **Trazabilidad e idempotencia (RNF-03, RNF-08):** toda transición guarda `actor`, `motivo` y timestamp UTC ISO-8601 en `ventas.historial_estado`. Los reembolsos exigen `X-Idempotency-Key` y las creaciones/webhooks soportan `Idempotency-Key` o deduplicación por `idEvento` en `evento_recibido`.
 6. **Observabilidad Hito 6:** los cuatro servicios de backend exponen `/actuator/prometheus` protegido con HTTP Basic Auth (`MetricasBasicAuthFilter`) para recolección por Grafana Cloud, y propagan `X-Correlation-Id` en peticiones y webhooks salientes.
 
 ---
 
-## 4. Estado real de despliegue e integraciones (2026-12-10)
+## 4. Estado real de despliegue e integraciones (2026-12-11)
 
 | Componente / Integración | Implementación en G5 | Estado en producción | Detalle operativo |
 |---|---|---|---|
 | **Frontend SPA (Vercel)** | 100 % | Operativo | React + Mantine UI, login/2FA/refresh con G7, interceptor automático de `401`, cabeceras OWASP en `vercel.json`, Accesibilidad Lighthouse 100. |
 | **API Gateway (Render)** | 100 % | Operativo | `SEGURIDAD_HABILITADA=true` desde 2026-12-09 (valida firma/emisor/vigencia contra JWKS de G7); rutea `/api/v1/**` y `/api/v2/**`. |
-| **M1 Ventas + M2 Postventa + Pasarela (Render)** | 100 % | Operativo | `SEGURIDAD_HABILITADA=true` en M1 y M2; PostgreSQL Supabase (`ventas` / `postventa`); Supabase Storage privado (`evidencias`); CloudAMQP activo. |
+| **M1 Ventas + M2 Postventa + Pasarela (Render)** | 100 % | Operativo | `SEGURIDAD_HABILITADA=true` en M1 y M2; PostgreSQL Supabase (`ventas` / `postventa`); Supabase Storage privado (`evidencias`); eventos M1 → M2 por HTTP (`POST /api/v2/eventos`; `EVENTOS_ASINCRONOS` no configurada en Render, por defecto `false`; RabbitMQ/CloudAMQP implementado en H5 y desactivado en prod). |
 | **G7 — Seguridad** | 100 % | Integrado y verificado | JWKS RS256 en Gateway, M1 y M2; tokens M2M (`modulo-ventas`, `modulo-postventa`) obtenidos vía **Azure APIM de G7** (`Ocp-Apim-Subscription-Key`). |
 | **G2 — Despacho y Logística** | 100 % | Integrado y verificado | Pruebas en producción cerradas (27/11, 5 escenarios): creación de despacho, captura de `fechaProgramada`, 7 eventos por webhook `1.5` y cancelación con manejo de `409 Conflict`. |
 | **G3 — Chatbot** | 100 % | Integrado y verificado | Pruebas en producción cerradas (26–27/11): `1.1`, `1.2` (simulador propio), `1.3` (reconciliación `409`), `1.4b`, `1.7` y postventa F3–F6 con token de cliente. |

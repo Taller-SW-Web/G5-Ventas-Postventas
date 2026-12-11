@@ -13,13 +13,13 @@ Archivo editable: [c4-04-despliegue-h6.drawio](drawio/c4-04-despliegue-h6.drawio
 | Nodo / Proveedor | Servicio / Recurso | URL / Identificador real | Rol operativo |
 |---|---|---|---|
 | **Vercel** | Frontend SPA | Desplegado desde `G5-Ventas-Postventas-Frontend` | Sirve el bundle React + Mantine UI por HTTPS/CDN, aplica cabeceras de seguridad OWASP (`vercel.json`) y enruta API al Gateway de G5 y autenticación a G7. |
-| **Render (Docker)** | `g5-api-gateway` | `https://g5-api-gateway.onrender.com` | Gateway del navegador; valida JWT contra JWKS de G7 (`SEGURIDAD_HABILITADA=true`). |
-| **Render (Docker)** | `g5-servicio-ventas` | `https://g5-servicio-ventas.onrender.com` | Microservicio M1 (Ventas: F1, F2); recibe S2S directo de canales/módulos y tráfico del Gateway. |
-| **Render (Docker)** | `g5-ventas-postventas-backend` | `https://g5-ventas-postventas-backend.onrender.com` | Microservicio M2 (Postventa: F3–F6); recibe S2S directo y tráfico del Gateway. |
+| **Render (Docker)** | `g5-api-gateway` | `https://g5-api-gateway.onrender.com` | Gateway del navegador, G1 (Marketplace) y G4 (Retail); valida JWT contra JWKS de G7 (`SEGURIDAD_HABILITADA=true`). |
+| **Render (Docker)** | `g5-servicio-ventas` | `https://g5-servicio-ventas.onrender.com` | Microservicio M1 (Ventas: F1, F2); recibe tráfico del Gateway y llamadas directas de G3 (Chatbot), G2 (Despacho) y G6 (`promotions-svc`, `1.17`). |
+| **Render (Docker)** | `g5-ventas-postventas-backend` | `https://g5-ventas-postventas-backend.onrender.com` | Microservicio M2 (Postventa: F3–F6); recibe tráfico del Gateway, llamadas directas de G3 y eventos HTTP de M1 (`POST /api/v2/eventos`). |
 | **Render (Docker)** | `g5-simulador-pasarela` | `https://g5-simulador-pasarela.onrender.com` | Simulador de cobros Marketplace y reembolsos F4 (sin base de datos). |
 | **Supabase** | PostgreSQL 15 | Esquemas `ventas` y `postventa` | Persistencia relacional aislada por servicio (Database-per-Service) sobre TLS. |
 | **Supabase** | Storage | Bucket privado `evidencias` | Imágenes adjuntas de devoluciones F3 servidas mediante URLs firmadas. |
-| **CloudAMQP** | RabbitMQ gestionado | AMQP sobre TLS | Transporte asíncrono de eventos de dominio M1 → M2 (`ventas.outbox_evento` → colas de M2). |
+| **CloudAMQP** | RabbitMQ gestionado | Implementado (H5), no activado en prod | Transporte asíncrono implementado y probado en Hito 5; desactivado en este cierre (`EVENTOS_ASINCRONOS=false`), por lo que M1 envía eventos a M2 vía HTTP `POST /api/v2/eventos`. |
 | **Azure APIM (G7)** | Puerta M2M de Seguridad | `https://g7-seguridad-apim.azure-api.net/seguridad/v1/auth/token` | Emisión de tokens `client_credentials` para `modulo-ventas` y `modulo-postventa` con clave de suscripción `Ocp-Apim-Subscription-Key`. |
 | **Grafana Cloud** | Prometheus / Dashboards | Scrape de `/actuator/prometheus` | Recolección periódica de métricas JVM, HTTP y negocio desde los 4 servicios Render vía Basic Auth. |
 
@@ -36,7 +36,8 @@ Archivo editable: [c4-04-despliegue-h6.drawio](drawio/c4-04-despliegue-h6.drawio
 | `POSTVENTA_CLIENT_SECRET` | M2 | Secreto del cliente `modulo-postventa`. |
 | `PASARELA_SIMULADA` / `PASARELA_URL` | M1, M2 | `false` y URL de `g5-simulador-pasarela.onrender.com`. |
 | `DESPACHO_SIMULADO` / `DESPACHO_URL` | M1 | `false` y URL de producción de G2 Despacho. |
-| `INTEGRACION_SIMULADA` / `CUPONES_SIMULADO` | M1, M2 | En `false` para operar en modo real contra G6 Productos (`apim-g6-productos-chile.azure-api.net`) tras completar las pruebas conjuntas. |
+| `INTEGRACION_SIMULADA` / `CUPONES_SIMULADO` | M1, M2 | En `false` en M1 y M2 (real desde 2026-12-11) para operar en vivo contra G6 Productos (`apim-g6-productos-chile.azure-api.net`). |
+| `EVENTOS_ASINCRONOS` | M1, M2 | **No está configurada en Render** (toma el valor por defecto `false` de `application.yml`): envía eventos M1 → M2 por HTTP (`POST /api/v2/eventos`). Con `true` conmuta al broker RabbitMQ/CloudAMQP implementado en H5 (sin respaldo automático). |
 | `MARKETPLACE_WEBHOOK_URL` / `TOKEN` / `HEADER` | M1 | Destino y autenticación del webhook H-05 (`ShipmentStatusUpdated`) hacia G1 Marketplace. |
 | `METRICAS_USER` / `METRICAS_PASSWORD` | Gateway, M1, M2, Pasarela | Credenciales Basic Auth exigidas por `MetricasBasicAuthFilter` en `/actuator/prometheus`. |
 

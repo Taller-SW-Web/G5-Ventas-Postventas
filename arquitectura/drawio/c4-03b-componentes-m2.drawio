@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-11T12:52:00.000Z" agent="G5-Arquitectura" version="24.7.0" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-11T14:26:00.000Z" agent="G5-Arquitectura" version="24.7.0" type="device">
   <diagram id="c4-03b-componentes-m2" name="c4-03b-componentes-m2">
     <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1020" math="0" shadow="0">
       <root>
@@ -11,7 +11,7 @@
         <mxCell id="3" value="Arquitectura en 4 capas limpias · Java 21 + Spring Boot · Esquema aislado postventa + Supabase Storage" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=13;fontColor=#475569;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="40.0" y="44.0" width="1640.0" height="26.0" as="geometry" />
         </mxCell>
-        <mxCell id="4" value="&lt;b style=&quot;font-size:12px;color:#334155;&quot;&gt;CAPA 1 · Adaptadores de Entrada (REST + Consumidor RabbitMQ) y Seguridad&lt;/b&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxCell id="4" value="&lt;b style=&quot;font-size:12px;color:#334155;&quot;&gt;CAPA 1 · Adaptadores de Entrada (REST · HTTP POST /eventos; RabbitMQ H5 apagado) y Seguridad&lt;/b&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.5;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="40.0" y="95.0" width="1640.0" height="185.0" as="geometry" />
         </mxCell>
         <mxCell id="5" value="&lt;b style=&quot;font-size:13px;&quot;&gt;DevolucionController&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[REST /api/v2/devoluciones]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;2.1 upload evidencia, 2.2 registrar, 2.3/2.4/2.4b, 2.5 resolución, 2.5b recepción&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#2E6DA4;strokeColor=#1E4B73;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
@@ -26,7 +26,7 @@
         <mxCell id="8" value="&lt;b style=&quot;font-size:13px;&quot;&gt;DashboardController&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[REST /api/v2/dashboard]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;2.12 métricas agregadas (devoluciones, reembolsos, CSAT, SLA)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#2E6DA4;strokeColor=#1E4B73;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="895.0" y="140.0" width="230.0" height="120.0" as="geometry" />
         </mxCell>
-        <mxCell id="9" value="&lt;b style=&quot;font-size:13px;&quot;&gt;EventosController + Rabbit&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[POST /eventos + CloudAMQP]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;2.13 Recibe pedido.pagado, anulado, entregado (con reemplazo y cambioTienda)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#C26D1F;strokeColor=#8A4B12;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxCell id="9" value="&lt;b style=&quot;font-size:13px;&quot;&gt;EventosController (+ Rabbit H5)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[POST /eventos HTTP · AMQP off]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;2.13 Recibe pedido.pagado, anulado, entregado por HTTP (RabbitMQ inactivo)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#2E6DA4;strokeColor=#1E4B73;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="1150.0" y="140.0" width="240.0" height="120.0" as="geometry" />
         </mxCell>
         <mxCell id="10" value="&lt;b style=&quot;font-size:13px;&quot;&gt;SecurityConfig + Filtros&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[JWT JWKS + Basic Auth]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;ValidadorToken (api-postventa), MetricasBasicAuthFilter&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#5B4B8A;strokeColor=#3D3161;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
