@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1060" viewBox="0 0 1720 1060" role="img" aria-label="M1 — Servicio Ventas (servicio-ventas) — C4 Nivel 3: Componentes">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+<marker id="arrow-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#B45309"/></marker>
+<marker id="arrow-obs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#5B4B8A"/></marker>
+</defs>
+<rect width="1720" height="1060" fill="#FFFFFF"/>
+<text x="860.0" y="40" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#0F172A" text-anchor="middle">M1 — Servicio Ventas (servicio-ventas) — C4 Nivel 3: Componentes</text>
+<text x="860.0" y="65" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" fill="#475569" text-anchor="middle">Arquitectura en 4 capas limpias · Java 21 + Spring Boot · Esquema aislado ventas</text>
+<rect x="40" y="95" width="1640" height="185" rx="10" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+<text x="56.0" y="118.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="start">CAPA 1 · Adaptadores de Entrada, Seguridad JWT y Observabilidad</text>
+<rect x="70" y="140" width="290" height="120" rx="10" fill="#2E6DA4" stroke="#1E4B73" stroke-width="2"/>
+<text x="215.0" y="165.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">PedidoController</text>
+<text x="215.0" y="185.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[REST /api/v1/pedidos/**]</text>
+<text x="215.0" y="203.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">1.1 crear, 1.2 pago, 1.3 detalle,</text>
+<text x="215.0" y="218.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">1.4/1.4b/1.4c, 1.11 reemplazos,</text>
+<text x="215.0" y="234.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">1.12–1.16</text>
+<rect x="390" y="140" width="270" height="120" rx="10" fill="#2E6DA4" stroke="#1E4B73" stroke-width="2"/>
+<text x="525.0" y="165.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">AnulacionController</text>
+<text x="525.0" y="185.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[REST /anulaciones]</text>
+<text x="525.0" y="203.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">1.7 solicitar anulación, 1.8</text>
+<text x="525.0" y="218.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">bandeja, 1.9 resolver (F2)</text>
+<rect x="690" y="140" width="290" height="120" rx="10" fill="#2E6DA4" stroke="#1E4B73" stroke-width="2"/>
+<text x="835.0" y="165.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">DespachoEventosController</text>
+<text x="835.0" y="185.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[REST /integraciones/despachos]</text>
+<text x="835.0" y="203.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">1.5 Webhook de 7 eventos de G2 (siempre</text>
+<text x="835.0" y="218.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">200, idempotencia por idEvento)</text>
+<rect x="1010" y="140" width="300" height="120" rx="10" fill="#2E6DA4" stroke="#1E4B73" stroke-width="2"/>
+<text x="1160.0" y="165.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">EvidenciaCuponController</text>
+<text x="1160.0" y="185.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[REST /productos/.../evidencia-cupon]</text>
+<text x="1160.0" y="203.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">1.17 Solo promotions-svc (G6), scope</text>
+<text x="1160.0" y="218.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">evidencia-cupon:leer, no-store</text>
+<rect x="1340" y="140" width="310" height="120" rx="10" fill="#5B4B8A" stroke="#3D3161" stroke-width="2"/>
+<text x="1495.0" y="165.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">SecurityConfig + Filtros</text>
+<text x="1495.0" y="185.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[JWT JWKS + Basic Auth]</text>
+<text x="1495.0" y="203.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">ValidadorToken (api-ventas),</text>
+<text x="1495.0" y="218.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">MetricasBasicAuthFilter, CorrelationId</text>
+<rect x="40" y="325" width="1640" height="195" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+<text x="56.0" y="348.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="start">CAPA 2 · Servicios de Dominio y Máquina de Estados (Lógica de Negocio)</text>
+<rect x="70" y="370" width="245" height="130" rx="10" fill="#85BBF0" stroke="#5D92C4" stroke-width="2"/>
+<text x="192.5" y="395.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">CrearPedidoService +</text>
+<text x="192.5" y="413.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">Validador</text>
+<text x="192.5" y="433.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle" font-style="italic">[F1 · ESP-01]</text>
+<text x="192.5" y="451.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">Valida payload, montos, RETAIL</text>
+<text x="192.5" y="466.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">(CREDITO_CAMBIO), RECOJO_TIENDA</text>
+<text x="192.5" y="482.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">e Idempotency-Key</text>
+<rect x="340" y="370" width="240" height="130" rx="10" fill="#85BBF0" stroke="#5D92C4" stroke-width="2"/>
+<text x="460.0" y="395.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">NotificacionPagoService</text>
+<text x="460.0" y="415.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle" font-style="italic">[F1 · 1.2]</text>
+<text x="460.0" y="433.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">Procesa cobros, idempotencia por</text>
+<text x="460.0" y="448.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">transaccionId y reembolso si ya</text>
+<text x="460.0" y="464.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">ANULADO</text>
+<rect x="605" y="370" width="245" height="130" rx="10" fill="#1168BD" stroke="#0B4884" stroke-width="2"/>
+<text x="727.5" y="395.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">MaquinaEstados</text>
+<text x="727.5" y="415.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[F1 · ESP-03]</text>
+<text x="727.5" y="433.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Único punto de cambio de estado,</text>
+<text x="727.5" y="448.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">auditoría en historial_estado y</text>
+<text x="727.5" y="464.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">outbox</text>
+<rect x="875" y="370" width="245" height="130" rx="10" fill="#85BBF0" stroke="#5D92C4" stroke-width="2"/>
+<text x="997.5" y="395.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">AnulacionService +</text>
+<text x="997.5" y="413.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">Reembolso</text>
+<text x="997.5" y="433.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle" font-style="italic">[F2 · ESP-05 / ESP-06]</text>
+<text x="997.5" y="451.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">Anulación directa/autorizada,</text>
+<text x="997.5" y="466.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">cancela despacho y dispara</text>
+<text x="997.5" y="482.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">reembolso a M2</text>
+<rect x="1145" y="370" width="245" height="130" rx="10" fill="#85BBF0" stroke="#5D92C4" stroke-width="2"/>
+<text x="1267.5" y="395.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">Pickup + Reemplazo +</text>
+<text x="1267.5" y="413.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">Despacho</text>
+<text x="1267.5" y="433.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle" font-style="italic">[1.11 / 1.12–1.16]</text>
+<text x="1267.5" y="451.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">PickupPedidoService,</text>
+<text x="1267.5" y="466.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">ReemplazoService (F3) y</text>
+<text x="1267.5" y="482.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">DespachoPedidoService</text>
+<rect x="1415" y="370" width="235" height="130" rx="10" fill="#85BBF0" stroke="#5D92C4" stroke-width="2"/>
+<text x="1532.5" y="395.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">EventoDespacho +</text>
+<text x="1532.5" y="413.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">EvidenciaCupon</text>
+<text x="1532.5" y="433.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle" font-style="italic">[1.5 / 1.17]</text>
+<text x="1532.5" y="451.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">Aplica eventos G2 (fecha</text>
+<text x="1532.5" y="466.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">estimada, H-05) y arma snapshot</text>
+<text x="1532.5" y="482.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">de cupón</text>
+<rect x="40" y="565" width="1640" height="190" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+<text x="56.0" y="588.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="start">CAPA 3 · Integraciones Externas, Outbox y Recuperación Asíncrona</text>
+<rect x="70" y="610" width="255" height="125" rx="10" fill="#5C85AD" stroke="#3D5F80" stroke-width="2"/>
+<text x="197.5" y="635.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Productos + CuponesClient</text>
+<text x="197.5" y="655.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[HTTP H5 + SeguimientoProductos]</text>
+<text x="197.5" y="673.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Reservas/consumos/cupones y</text>
+<text x="197.5" y="688.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">polling durable con backoff (APIM</text>
+<text x="197.5" y="704.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">G6)</text>
+<rect x="350" y="610" width="235" height="125" rx="10" fill="#5C85AD" stroke="#3D5F80" stroke-width="2"/>
+<text x="467.5" y="635.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">DespachoClient</text>
+<text x="467.5" y="655.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[HTTP · G2]</text>
+<text x="467.5" y="673.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">POST /despachos y /cancelacion</text>
+<text x="467.5" y="688.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">(Idempotency-Key</text>
+<text x="467.5" y="704.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">determinística)</text>
+<rect x="610" y="610" width="245" height="125" rx="10" fill="#C26D1F" stroke="#8A4B12" stroke-width="2"/>
+<text x="732.5" y="635.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">PostventaClient + RabbitMQ</text>
+<text x="732.5" y="655.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[HTTP + CloudAMQP]</text>
+<text x="732.5" y="673.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Outbox de eventos a M2</text>
+<text x="732.5" y="688.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">(RabbitMQ) y POST</text>
+<text x="732.5" y="704.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">/api/v2/reembolsos</text>
+<rect x="880" y="610" width="245" height="125" rx="10" fill="#5C85AD" stroke="#3D5F80" stroke-width="2"/>
+<text x="1002.5" y="635.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">MarketplaceClient +</text>
+<text x="1002.5" y="653.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Notificador</text>
+<text x="1002.5" y="673.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[Webhook H-05]</text>
+<text x="1002.5" y="691.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">EnvioNotificacionesScheduler +</text>
+<text x="1002.5" y="706.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">token propio de G1 o G7 +</text>
+<text x="1002.5" y="722.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Correlation-Id</text>
+<rect x="1150" y="610" width="225" height="125" rx="10" fill="#5C85AD" stroke="#3D5F80" stroke-width="2"/>
+<text x="1262.5" y="635.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">PasarelaClient</text>
+<text x="1262.5" y="655.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[HTTP · Simulador]</text>
+<text x="1262.5" y="673.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Solicita cobros para pedidos</text>
+<text x="1262.5" y="688.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">MARKETPLACE</text>
+<rect x="1400" y="610" width="250" height="125" rx="10" fill="#5C85AD" stroke="#3D5F80" stroke-width="2"/>
+<text x="1525.0" y="635.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">TokenServicio</text>
+<text x="1525.0" y="655.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[OAuth2 · Azure APIM G7]</text>
+<text x="1525.0" y="673.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Caché thread-safe</text>
+<text x="1525.0" y="688.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">client_credentials con Ocp-Apim-</text>
+<text x="1525.0" y="704.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Subscription-Key</text>
+<rect x="40" y="800" width="1640" height="180" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+<text x="56.0" y="823.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="start">CAPA 4 · Repositorios JPA y Base de Datos Aislada (Supabase · esquema ventas)</text>
+<rect x="80" y="845" width="420" height="110" rx="10" fill="#85BBF0" stroke="#5D92C4" stroke-width="2"/>
+<text x="290.0" y="870.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">Repositorios JPA (Spring Data)</text>
+<text x="290.0" y="890.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle" font-style="italic">[PedidoRepository, Pago, Anulacion, Historial]</text>
+<text x="290.0" y="908.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">Bloqueo pesimista (FOR UPDATE), Specifications (1.4/1.4c)</text>
+<text x="290.0" y="923.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">y queries de KPIs/Pickup</text>
+<rect x="550" y="845" width="430" height="110" rx="10" fill="#85BBF0" stroke="#5D92C4" stroke-width="2"/>
+<text x="765.0" y="870.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#0F2942" text-anchor="middle">Repositorios de Resiliencia</text>
+<text x="765.0" y="890.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#475569" text-anchor="middle" font-style="italic">[OutboxEvento, EventoRecibido, NotificacionEnvio]</text>
+<text x="765.0" y="908.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">Garantizan entrega al menos una vez y deduplicación (G2:,</text>
+<text x="765.0" y="923.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#0F2942" text-anchor="middle">H5:, pasarela)</text>
+<path d="M1060,842 A285.0,14 0 0 1 1630,842 V952 A285.0,14 0 0 1 1060,952 Z" fill="#1F7A5C" stroke="#13523D" stroke-width="2"/>
+<ellipse cx="1345.0" cy="842" rx="285.0" ry="14" fill="#1F7A5C" stroke="#13523D" stroke-width="2"/>
+<text x="1345.0" y="874.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">PostgreSQL · esquema ventas (Supabase)</text>
+<text x="1345.0" y="891.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#D1FAE5" text-anchor="middle" font-style="italic">[Database-per-Service · Exclusivo M1]</text>
+<text x="1345.0" y="909.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">pedido, detalle_pedido, pago, historial_estado, anulacion, outbox_evento,</text>
+<text x="1345.0" y="924.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">evento_recibido, notificacion_envio, solicitud_reembolso</text>
+<path d="M860.0,280.0 L860.0,325.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="757.8" y="290.8" width="204.5" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="860.0" y="305.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">Delega a servicios de dominio</text>
+<path d="M860.0,520.0 L860.0,565.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="725.2" y="530.8" width="269.5" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="860.0" y="545.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">Invoca integraciones y encola en Outbox</text>
+<path d="M860.0,755.0 L860.0,800.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="692.8" y="765.8" width="334.5" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="860.0" y="780.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">Persiste entidades, historial y tablas de control</text>
+<path d="M980.0,900.0 L1060.0,900.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="988.0" y="874.8" width="64.0" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="1020.0" y="889.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">JDBC</text>
+<text x="860.0" y="1025.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="middle">Nota: Todos los clientes de Capa 3 usan TokenServicio (Azure APIM G7). Los controllers de Capa 1 pasan primero por SecurityConfig (JWKS RS256).</text>
+</svg>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-11T12:52:00.000Z" agent="G5-Arquitectura" version="24.7.0" type="device">
+  <diagram id="c4-03b-componentes-m2" name="c4-03b-componentes-m2">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1020" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="&lt;b&gt;M2 — Servicio Postventa (servicio-postventa) — C4 Nivel 3: Componentes&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=22;fontColor=#0F172A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40.0" y="10.0" width="1640.0" height="34.0" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="Arquitectura en 4 capas limpias · Java 21 + Spring Boot · Esquema aislado postventa + Supabase Storage" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=13;fontColor=#475569;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40.0" y="44.0" width="1640.0" height="26.0" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="&lt;b style=&quot;font-size:12px;color:#334155;&quot;&gt;CAPA 1 · Adaptadores de Entrada (REST + Consumidor RabbitMQ) y Seguridad&lt;/b&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40.0" y="95.0" width="1640.0" height="185.0" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="&lt;b style=&quot;font-size:13px;&quot;&gt;DevolucionController&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[REST /api/v2/devoluciones]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;2.1 upload evidencia, 2.2 registrar, 2.3/2.4/2.4b, 2.5 resolución, 2.5b recepción&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#2E6DA4;strokeColor=#1E4B73;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="70.0" y="140.0" width="260.0" height="120.0" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="&lt;b style=&quot;font-size:13px;&quot;&gt;ReembolsoController&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[REST /api/v2/reembolsos]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;2.6 procesar (X-Idempotency-Key), 2.6b listar, 2.6c detalle&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#2E6DA4;strokeColor=#1E4B73;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="355.0" y="140.0" width="240.0" height="120.0" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="&lt;b style=&quot;font-size:13px;&quot;&gt;Reclamo + Calificacion&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[REST /reclamos y /csat]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;2.7 CSAT (1/3/5), 2.8–2.10b reclamos, 2.11 respuesta del Gestor&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#2E6DA4;strokeColor=#1E4B73;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="620.0" y="140.0" width="250.0" height="120.0" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="&lt;b style=&quot;font-size:13px;&quot;&gt;DashboardController&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[REST /api/v2/dashboard]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;2.12 métricas agregadas (devoluciones, reembolsos, CSAT, SLA)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#2E6DA4;strokeColor=#1E4B73;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="895.0" y="140.0" width="230.0" height="120.0" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="&lt;b style=&quot;font-size:13px;&quot;&gt;EventosController + Rabbit&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[POST /eventos + CloudAMQP]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;2.13 Recibe pedido.pagado, anulado, entregado (con reemplazo y cambioTienda)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#C26D1F;strokeColor=#8A4B12;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1150.0" y="140.0" width="240.0" height="120.0" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="&lt;b style=&quot;font-size:13px;&quot;&gt;SecurityConfig + Filtros&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[JWT JWKS + Basic Auth]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;ValidadorToken (api-postventa), MetricasBasicAuthFilter&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#5B4B8A;strokeColor=#3D3161;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1415.0" y="140.0" width="235.0" height="120.0" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="&lt;b style=&quot;font-size:12px;color:#334155;&quot;&gt;CAPA 2 · Servicios de Dominio (F3, F4, F5, F6 y Proyecciones)&lt;/b&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#EFF6FF;strokeColor=#93C5FD;strokeWidth=1.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40.0" y="325.0" width="1640.0" height="195.0" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="&lt;b style=&quot;font-size:13px;&quot;&gt;Devolucion + RecepcionService&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[F3 · ESP-07 / ESP-08]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Plazo 7 días, evidencias obligatorias, recepción física, resolución CAMBIO o DEVOLUCION_DINERO&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="70.0" y="370.0" width="290.0" height="130.0" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="&lt;b style=&quot;font-size:13px;&quot;&gt;ReembolsoService&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#475569;&quot;&gt;[F4 · ESP-09 / ESP-10]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Idempotencia estricta por X-Idempotency-Key, validación contra M1 y extorno en pasarela&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#85BBF0;strokeColor=#5D92C4;fontColor=#0F2942;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="390.0" y="370.0" width="280.0" height="130.0" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="&lt;b style=&quot;font-size:13px;&quot;&gt;ReclamoService + CalculadoraSla&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#475569;&quot;&gt;[F6 · ESP-13 / ESP-14]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Catálogo cerrado de 5 motivos, plazo legal de 15 días hábiles y seguimiento por código&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#85BBF0;strokeColor=#5D92C4;fontColor=#0F2942;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="700.0" y="370.0" width="280.0" height="130.0" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="&lt;b style=&quot;font-size:13px;&quot;&gt;Calificacion + DashboardService&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#475569;&quot;&gt;[F5 / F6 · ESP-11 / ESP-15]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Registra CSAT verificando titular/ENTREGADO y consulta agregados de métricas&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#85BBF0;strokeColor=#5D92C4;fontColor=#0F2942;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1010.0" y="370.0" width="290.0" height="130.0" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="&lt;b style=&quot;font-size:13px;&quot;&gt;EventoPedidoService + Proyecciones&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[Eventos M1 → M2]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Deduplica en evento_recibido, actualiza KPIs, cierra reemplazos F3 y reintegra cambioTienda&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1330.0" y="370.0" width="320.0" height="130.0" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="&lt;b style=&quot;font-size:12px;color:#334155;&quot;&gt;CAPA 3 · Clientes de Integración Saliente (M2 no llama a Despacho ni a /usuarios de G7)&lt;/b&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#FFFBEB;strokeColor=#FCD34D;strokeWidth=1.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40.0" y="565.0" width="1640.0" height="180.0" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="&lt;b style=&quot;font-size:13px;&quot;&gt;VentasClient (M1)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[HTTP · ventas:pedidos:consultar/reemplazar]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Consulta pedido 1.3 (titularidad/ENTREGADO) y solicita orden de reemplazo 1.11&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#5C85AD;strokeColor=#3D5F80;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="80.0" y="610.0" width="350.0" height="115.0" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="&lt;b style=&quot;font-size:13px;&quot;&gt;ProductosClient (G6)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[HTTP · disponibilidad y reintegros]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;GET /inventario/disponibilidad y POST /inventario/reintegros (F3 y cambioTienda)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#5C85AD;strokeColor=#3D5F80;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="465.0" y="610.0" width="355.0" height="115.0" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="&lt;b style=&quot;font-size:13px;&quot;&gt;PasarelaClient + AlmacenEvidencias&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[HTTP Simulador + Supabase Storage]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Ejecuta extornos idempotentes (F4) y almacena evidencias en bucket privado&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#5C85AD;strokeColor=#3D5F80;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="855.0" y="610.0" width="350.0" height="115.0" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="&lt;b style=&quot;font-size:13px;&quot;&gt;TokenServicio (M2)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[OAuth2 · Azure APIM G7]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Obtiene token client_credentials de modulo-postventa con Ocp-Apim-Subscription-Key&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#5C85AD;strokeColor=#3D5F80;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1240.0" y="610.0" width="405.0" height="115.0" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="&lt;b style=&quot;font-size:12px;color:#334155;&quot;&gt;CAPA 4 · Repositorios JPA, Base de Datos Aislada (postventa) y Almacenamiento&lt;/b&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#ECFDF5;strokeColor=#6EE7B7;strokeWidth=1.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40.0" y="790.0" width="1640.0" height="175.0" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="&lt;b style=&quot;font-size:13px;&quot;&gt;Repositorios JPA (Spring Data)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#475569;&quot;&gt;[Devolucion, Reembolso, Reclamo, Calificacion, EventoRecibido]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Aislamiento total de M1; tablas propias, índices de idempotencia y agregados de dashboard&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#85BBF0;strokeColor=#5D92C4;fontColor=#0F2942;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="80.0" y="835.0" width="480.0" height="105.0" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="&lt;b style=&quot;font-size:13px;&quot;&gt;PostgreSQL · esquema postventa (Supabase)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#D1FAE5;&quot;&gt;[Database-per-Service · Exclusivo M2]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;devolucion, evidencia_devolucion, recepcion_devolucion, reembolso, reclamo, calificacion, evento_recibido, agregado_metricas&lt;/span&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;verticalAlign=middle;align=center;spacing=6;fillColor=#1F7A5C;strokeColor=#13523D;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="620.0" y="818.0" width="560.0" height="135.0" as="geometry" />
+        </mxCell>
+        <mxCell id="25" value="&lt;b style=&quot;font-size:13px;&quot;&gt;Supabase Storage · evidencias&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#D1FAE5;&quot;&gt;[Almacenamiento Privado]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Imágenes (JPEG/PNG/WEBP) y documentos PDF &amp;lt;= 5 MB&lt;/span&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;verticalAlign=middle;align=center;spacing=6;fillColor=#1F7A5C;strokeColor=#13523D;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1240.0" y="818.0" width="400.0" height="135.0" as="geometry" />
+        </mxCell>
+        <mxCell id="26" value="" style="endArrow=classic;startArrow=none;html=1;rounded=1;jumpStyle=arc;jumpSize=7;strokeColor=#475569;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="860.0" y="280.0" as="sourcePoint" />
+            <mxPoint x="860.0" y="325.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" value="Delega a servicios de dominio" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#475569;fontColor=#1E293B;fontSize=11;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="752.4" y="290.5" width="215.2" height="23.0" as="geometry" />
+        </mxCell>
+        <mxCell id="28" value="" style="endArrow=classic;startArrow=none;html=1;rounded=1;jumpStyle=arc;jumpSize=7;strokeColor=#475569;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="860.0" y="520.0" as="sourcePoint" />
+            <mxPoint x="860.0" y="565.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" value="Consulta M1, reintegra en G6, extorna en Pasarela" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#475569;fontColor=#1E293B;fontSize=11;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="684.4" y="530.5" width="351.2" height="23.0" as="geometry" />
+        </mxCell>
+        <mxCell id="30" value="" style="endArrow=classic;startArrow=none;html=1;rounded=1;jumpStyle=arc;jumpSize=7;strokeColor=#475569;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="860.0" y="745.0" as="sourcePoint" />
+            <mxPoint x="860.0" y="790.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" value="Persiste expedientes, proyecciones y archivos" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#475569;fontColor=#1E293B;fontSize=11;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="698.0" y="755.5" width="324.0" height="23.0" as="geometry" />
+        </mxCell>
+        <mxCell id="32" value="" style="endArrow=classic;startArrow=none;html=1;rounded=1;jumpStyle=arc;jumpSize=7;strokeColor=#475569;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="560.0" y="888.0" as="sourcePoint" />
+            <mxPoint x="620.0" y="888.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" value="JDBC" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#475569;fontColor=#1E293B;fontSize=11;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="556.0" y="862.5" width="68.0" height="23.0" as="geometry" />
+        </mxCell>
+        <mxCell id="34" value="Nota: Un CAMBIO (F3) lo ejecuta M1 mediante orden de reemplazo (1.11); M2 nunca coordina directamente con Despacho (G2)." style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=12;fontColor=#64748B;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="401.6" y="981.0" width="916.8" height="24.0" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
