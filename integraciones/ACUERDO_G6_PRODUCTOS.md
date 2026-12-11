@@ -1,6 +1,8 @@
 # Acuerdo con G6 — Productos y Ofertas
 
-Confirmado con el equipo de Productos y Ofertas. Última actualización: 2026-10-16.
+Confirmado con el equipo de Productos y Ofertas. Última actualización: 2026-12-11.
+
+**Estado: ✅ INTEGRADO EN REAL desde el 10/12/2026.** M1 (Ventas) y M2 (Postventa) usan el inventario y los cupones de G6 en producción por HTTP (contrato H5), a través del APIM de G6. Todas las pruebas conjuntas pasaron y G6 las confirmó desde su base de datos. Ver la sección *Integración real (10–11/12/2026)*.
 
 ## Qué consumimos de ellos
 
@@ -8,7 +10,7 @@ Precio y disponibilidad por ítem al crear el pedido; reserva, confirmación y l
 
 ## Qué consumen ellos de nosotros
 
-Nada directamente — Productos no consume ninguna API de Ventas/Postventa.
+Solo una lectura: `promotions-svc` (G6) consulta `GET /api/v1/integraciones/productos/pedidos/{orderId}/evidencia-cupon` en M1 antes de consumir un cupón (audiencia `api-ventas`, scope `ventas:pedidos:evidencia-cupon:leer`, `sub` = `promotions-svc`; 404 `EVIDENCIA_CUPON_NO_DISPONIBLE` si el pedido no tiene cupón o reserva real). Documentado en `ventas.yaml` 1.11.0.
 
 ## Decisiones confirmadas
 
@@ -43,6 +45,8 @@ Nada directamente — Productos no consume ninguna API de Ventas/Postventa.
 
 ## Pendiente de confirmar / resolver
 
+> **11/12/2026:** estos puntos quedaron superados por la integración real por HTTP (sección *Integración real*): ya no se usa RabbitMQ, los scopes y credenciales están activos y G6 está desplegado. Se conservan como antecedente.
+
 - **Pregunta abierta a G6, sin responder todavía:** cuando rechazan una reserva o un consumo, ¿qué evento emiten — `inventory.reservation.rejected` o `inventory.consumption.rejected`? Hoy `M1` escucha el segundo (`ResultadoReservaService`/`MensajesProductosService`) — si la respuesta real es el primero, hay que corregir el listener antes de probar contra su RabbitMQ real.
 - **Registro en Seguridad (G7)** de `modulo-ventas` con `inventario:reservar`, `inventario:consumir`, `inventario:liberar` (gap detectado por separado, no por G6) — sigue sin respuesta de Seguridad (issue #51 de su repo). `inventario:disponibilidad:leer` para `modulo-postventa` ya se puede pedir ahora que G6 lo aprobó explícitamente (antes estaba condicionado a esto).
 - **Despliegue real** de G6 (Caddy/Gateway/backend en Oracle Cloud) y de nuestro lado en Render (`api-gateway`, `servicio-postventa`, `simulador-pasarela`, solo `servicio-ventas` tiene `Dockerfile`) — ninguno bloquea seguir probando en local mientras tanto.
@@ -60,7 +64,51 @@ Nada directamente — Productos no consume ninguna API de Ventas/Postventa.
 - 2026-10-16: G6 confirma que ya tienen RabbitMQ operativo (topología `0.6.0-rc.1`) y preguntan 5 puntos para avanzar la integración M1/M2: hosting, conectividad (VPN), si sus endpoints de Inventario deben ser públicos, comportamiento del cliente RabbitMQ y orden de pruebas. Se confirma Render para los 4 servicios de backend (solo `servicio-ventas` tiene `Dockerfile` listo) y que no se usará VPN — mismo patrón de HTTPS pública + JWT que el resto del proyecto. Se acuerda el orden de pruebas (broker → eventos de inventario → cupones) desde entornos locales por ahora.
 - 2026-10-16: Se cierra con Productos (issue G6 #100) el mecanismo para `CAMBIO` (F3): en vez de que M2 reserve/consuma directo con Productos (el acuerdo aparte que había quedado pendiente), **M1 ejecuta el cambio con una orden de reemplazo** (`api-ventas.md` 1.11, `POST /pedidos/reemplazos`) — un pedido nuevo sin cobro que reserva stock con el mismo mecanismo de 1.1. Resuelve de raíz el acuerdo aparte: ya no hace falta ningún scope de inventario nuevo para `modulo-postventa` más allá de `inventario:reintegrar`. Se actualiza `ESP-03`, `ESP-08`, `api-ventas.md` y `catalogo-eventos.md` (`datos.devolucionId`).
 - 2026-10-16: Marco Castilla (G6) responde el issue #100 con las 4 preguntas de cierre: confirma el almacén de Lurín con su `location_id` real, aprueba explícitamente la disponibilidad para `modulo-postventa` (con los parámetros reales — `skus` plural, no lo que asumíamos), acepta que M1 administre la reserva del reemplazo (coincide con lo que ya construimos), formaliza la regla de consumo al sellar el paquete, y comparte la URL pública (todavía no operativa). De paso corrige una ruta que teníamos mal en 3 specs desde el 2026-10-11: es `/inventario/reservas/{reservaId}/confirmar` y `/liberar`, no `/inventario/{reservaId}/...` — el código de M1 ya la tenía bien, solo las specs estaban desactualizadas. Joseph confirma los 4 puntos en el mismo issue y deja una pregunta abierta sobre el nombre exacto del evento de rechazo de RabbitMQ.
+- 2026-12-10: M1 pasa a Productos real por HTTP (H5) a las 15:07 Lima. Pruebas con G1 (00149, 00151) y G3 (00154), confirmadas por G6. Los cupones quedan simulados con `CUPONES_SIMULADO` (Backend PR #95) hasta que G7 activa el scope de evidencia.
+- 2026-12-10: G6 confirma el APIM como URL vigente; M1 pasa a ella y a cupones reales. El primer pedido con cupón (00158) falla por PostgreSQL y DLQ en `promotions-svc`; G6 lo corrige.
+- 2026-12-11: el pedido con cupón 00159 queda `PAGADO` y G6 lo valida. M2 pasa a real; la prueba de reintegro con un cambio en tienda (00160 → 00161) revela la falta de `Idempotency-Key` (Backend PR #97) y, corregida, G6 confirma el reintegro. Integración cerrada.
 
 ## Cobertura del cierre bilateral G5–G4 (10/12/2026)
 
 Michael y Retail acordaron cerrar las pruebas de ventas, consultas, permisos, pickup y registro de cambio en tienda. El cambio `CAMB-2026-000002` creó `PED-2026-00157` con HTTP 201. La solicitud de reserva de la prenda nueva tiene ID real, pero no confirmación de G6; el reintegro de la devuelta fue simulado en M2. Este cierre no acredita confirmación/consumo ni reintegro reales en Productos y no elimina sus contratos. El mecanismo de cambio en mostrador usa `datos.cambioTienda` según API de Postventa 2.11; es distinto del expediente F3 con orden de reemplazo descrito en este acuerdo. Ver [acuerdo G4](ACUERDO_G4_RETAIL.md).
+
+**Actualización 11/12/2026:** con M2 ya en real, el reintegro del cambio en tienda se probó con `CAMB-2026-000003` (ver la sección siguiente). El reintegro de `CAMB-2026-000002` nunca llegó a G6 (M2 estaba simulado); se avisó a G6 para que ajuste esa unidad de su lado y no se reenvía, para no duplicarla.
+
+## Integración real (10–11/12/2026)
+
+### Configuración en Render
+
+| Servicio | Variable | Valor |
+|---|---|---|
+| M1 | `INTEGRACION_SIMULADA` | `false` (desde el 10/12, 15:07 Lima) |
+| M1 | `PRODUCTOS_TRANSPORTE` | `http` (contrato H5; ya no RabbitMQ) |
+| M1 y M2 | `PRODUCTOS_URL` | `https://apim-g6-productos-chile.azure-api.net`, **sin `/api/v1`** (el cliente lo agrega) |
+| M1 | `PRODUCTOS_LOCATION_ID` | `9129b578-631e-1735-8427-b683fb524380` (ALM-LURIN) |
+| M1 | `CUPONES_SIMULADO` | sin definir (cupones reales). Con `true` se simulan solo los cupones y el stock sigue real (Backend PR #95) |
+| M2 | `INTEGRACION_SIMULADA` | `false` (desde el 11/12, ~00:35 Lima) |
+| M2 | `PRODUCTOS_UBICACION_DEVOLUCIONES` | `9129b578-631e-1735-8427-b683fb524380` (ALM-LURIN, confirmado por G6) |
+
+Para volver al modo simulado: `INTEGRACION_SIMULADA=true` en el servicio que corresponda.
+
+### Pruebas conjuntas
+
+| Caso | Canal | Pedido(s) | operation_id | Resultado confirmado por G6 |
+|---|---|---|---|---|
+| Reserva, pago y confirmación | G1 | `PED-2026-00149` | reserva `2c577543-a32f-3514-a5f5-119526abebee`, confirmación `624383c4-fd03-3ece-876a-4ce3345c3240` | `COMPLETED`, stock 30 → 29 |
+| Pago no completado y liberación | G1 | `PED-2026-00151` | reserva `55298a47-8363-3f50-af32-8690e441f05a`, liberación `1173e289-1bad-3681-9863-e185eb2c3f63` | Reserva `LIBERADA`, stock vuelve a 29. Pedido `ANULADO` `PAGO_NO_COMPLETADO` |
+| Sin stock | G3 | `PED-2026-00154` | reserva `e53c5dce-8551-3bd3-b1af-682e7e76fbf0` | `REJECTED` `STOCK_INSUFICIENTE`, sin Kardex. Pedido `ANULADO` `STOCK_NO_DISPONIBLE` en 12 s, sin cobro |
+| Ventas en tienda | G4 | `PED-2026-00152`, `00153`, `00155`, `00156` | — | `ENTREGADO`, descuentan stock real |
+| Evidencia de cupón | G6 → M1 | `PED-2026-00149` | — | `404 EVIDENCIA_CUPON_NO_DISPONIBLE` (esperado: el token pasa y el pedido no tiene cupón) |
+| Cupón ENTRENA5, primer intento | G1 | `PED-2026-00158` | cupón `dcde5ec9-f247-3320-b5e5-2de44aaf1226`, restauración `6f5d804c-db07-3dab-842d-7269d91d1ce9` | Falla de G6: el consumo quedó 15 min en `ACCEPTED` (PostgreSQL y DLQ en `promotions-svc`); al procesarlo la reserva había vencido → `COUPON_NOT_ELIGIBLE`. M1 anuló el pedido por `RESERVA_EXPIRADA` sin cobro y pidió la restauración (`COUPON_IDENTITY_MISMATCH`, no había consumo). G6 corrigió los permisos |
+| Cupón ENTRENA5 con pedido pagado | G1 | `PED-2026-00159` | reserva `3d51ac6b-c26d-3287-9b7f-f8b78d6202cc`, cupón `a405c3e1-1cfa-3fb1-9a44-2ab7744d836a`, confirmación `2b7ab650-7585-355c-a7e1-f0068465b288` | Cupón `COMPLETED` en 4.68 s con 1 uso, reserva consumida antes de vencer, stock 22 → 21. Pedido `PAGADO` |
+| Reintegro de cambio en tienda (M2) | G4 | venta `PED-2026-00160`, cambio `PED-2026-00161` (`CAMB-2026-000003`, `CREDITO_CAMBIO`) | reintegro `e4dc2b3f-ee13-3f32-a3c4-e22ad99e9f2d` | Cliente `modulo-postventa`, `COMPLETED` el 11/12 a las 02:07:17 Lima, ADI-ENT22-AZU-M +1 (21 → 22), Kardex `REINTEGRO`, una sola operación |
+
+Las capturas de los pedidos están en la carpeta de evidencias del equipo.
+
+### Hallazgos de las pruebas
+
+- **`Idempotency-Key` en `/inventario/reintegros`:** G6 la exige (`400 VALIDACION` sin ella) y M2 no la enviaba; no se notó mientras M2 estuvo simulado. Corregido en Backend PR #97 (11/12): M2 envía `Idempotency-Key` igual al `operation_id`, como ya hacía M1. Tras el despliegue, el reintegro del cambio `PED-2026-00161` se aplicó en G6 con el mismo `operation_id`.
+- **Scope de evidencia de cupón:** `ventas:pedidos:evidencia-cupon:leer` para `promotions-svc` estaba pendiente en Seguridad desde el 23/11 (Modulo-de-Seguridad#107); G7 lo activó el 10/12. Mientras tanto se usó `CUPONES_SIMULADO=true`.
+- **URL de G6:** primero se usó su api-gateway en Azure Container Apps; el 10/12 G6 confirmó el APIM como URL vigente y M1 y M2 pasaron a ella.
+- **Scopes de `modulo-postventa`:** Seguridad confirmó `inventario:disponibilidad:leer` e `inventario:reintegrar` activos el 11/12.
+
