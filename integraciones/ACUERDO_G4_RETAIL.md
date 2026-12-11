@@ -1,8 +1,8 @@
 # Acuerdo con G4 — Retail / POS
 
-Última actualización: **2026-12-09**.
+Última actualización: **2026-12-10**.
 
-> **Estado: base integrada y consultas verificadas; ampliación de cambio y stock pendiente de prueba conjunta.** Las cuatro consultas del 09/12 se ejecutaron desde el POS de G4 y se contrastaron con las trazas de nuestro gateway compartidas por Michael. Esto no acredita un cambio de prenda ejecutado ni movimientos reales de inventario en G6.
+> **Estado: integración bilateral G5–G4 cerrada para el alcance validado y acordado con Michael:** ventas, consultas, permisos, pickup y registro del cambio en mostrador. Las consultas del 09/12 están contrastadas con las trazas del gateway y el cambio del 10/12 quedó registrado como `PED-2026-00157`. La confirmación/consumo y el reintegro reales de inventario en G6 no forman parte de este cierre ni se presentan como probados. Este estado no equivale a un acta nueva firmada.
 
 ## Resumen
 
@@ -14,8 +14,8 @@
 | Venta en tienda | Se registra `PAGADO` y transiciona a `ENTREGADO` en la misma operación, sin Despacho. |
 | Base probada | Efectivo, tarjeta POS, mixto, registro offline, idempotencia, ventas desde POS y retiro en tienda; evidencias históricas de noviembre, no repetidas íntegramente el 09/12. |
 | Consultas del 09/12 | DNI, RUC y detalle permitido: `200`; detalle de un pedido Chatbot con delivery: `404`. Correlaciones verificadas en G5. |
-| Stock y cambios | Contrato ampliado el 26/11: M1 reserva/confirma las prendas nuevas y M2 reintegra las devueltas. Validación real con G6 pendiente. |
-| Entorno del cambio | Michael confirmó el 08/12 que la integración de G5 con Productos está simulada: no mueve stock real. El caso de cambio todavía no se ejecutó. |
+| Stock y cambios | Se conserva el contrato del 26/11: M1 orquesta stock nuevo y M2 el reintegro. En el caso 00157 hubo un identificador de reserva real, sin confirmación de G6; no demuestra consumo completado. El reintegro fue simulado. |
+| Entorno del cambio | Aclaración final de Michael: Ventas opera con integración real de Productos; Postventa mantiene su integración con Productos simulada. El cambio sí se ejecutó y quedó verificado. |
 
 ## Qué consumimos de ellos
 
@@ -68,7 +68,7 @@ Los campos siguientes van dentro de `pago` en `POST /api/v1/pedidos`:
 
 G4 informó el 08/12 que su POS limita el cambio a siete días desde la compra y necesita el comprobante correspondiente. No se afirma que esa validación esté implementada igual en M1. Se descartó usar el antiguo `PED-2026-00076` para demostrar el recorrido completo desde el POS: supera el plazo y G4 podría no tener una boleta local de esa venta enviada directamente por API. Se acordó preparar una venta nueva desde el POS.
 
-**Limitación del entorno:** Michael confirmó que G5 usa Productos en modo simulado para esta preparación. Un log `[simulado]` no acredita reintegro ni consumo real en G6. No se adjunta un resultado de cambio porque todavía no se envió la solicitud.
+**Límite de la validación:** el registro del cambio sí fue probado. La solicitud de reserva de la prenda nueva tiene ID real (no `SIM-`), pero G6 no confirmó su resultado. El reintegro de la prenda devuelta se registró en Postventa en modo `[simulado]`; no acredita aumento real de stock. Ventas y Postventa tienen configuraciones independientes frente a Productos. No se modifica el contrato ni se elimina su funcionalidad por delimitar la cobertura de esta entrega.
 
 ## Pruebas y evidencias
 
@@ -100,23 +100,48 @@ En Lima las llamadas ocurrieron el **09/12 entre 00:48 y 00:55**. Supabase confi
 
 Los tiempos son observaciones de cuatro peticiones individuales; no son una prueba de carga ni acreditan capacidad o percentiles de rendimiento. Las trazas compartidas identifican al consumidor por IP; no prueban que se esté aplicando una cuota por `client_id`.
 
+### Cambio desde el POS y corrección de la incidencia (10/12)
+
+Resultado reportado por Mihael (G4) y verificado por Michael (G5):
+
+| Campo | Resultado |
+|---|---|
+| Cambio en Retail | `CAMB-2026-000002` |
+| Pedido nuevo de G5 | `PED-2026-00157`, canal `RETAIL`, `TIENDA-MIRAFLORES`, `ENTREGADO` |
+| Pedido original | `PED-2026-00156` |
+| Prenda devuelta | `ADI-ENT22-AZU-M`, 1 unidad |
+| Pago | `CREDITO_CAMBIO`, `CONFIRMADO`: S/67,92 de crédito + S/52,08 en efectivo = S/120,00 |
+| Referencia del comprobante de Retail | `B001-00000017` (metadato, no emisión fiscal de G5) |
+| Respuesta | `201` en el gateway a `2026-12-11T01:45:27Z`, equivalente al 10/12 a las 20:45:27 en Lima |
+| Correlación | `f48ded4d-7782-48c3-bd99-e16ee93c197a` |
+| Reserva en Productos | Solicitud con ID real; sin confirmación de G6. No se acredita reserva culminada ni consumo real |
+| Reintegro en Postventa | Registrado en modo simulado; sin acreditar reintegro real en G6 |
+
+**Incidencia anterior, cerrada:** `CAMB-2026-000001` falló primero con `500` por un defecto de G5 al cargar los detalles del pedido original. Se corrigió en el [PR #96 del backend](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Backend/pull/96), fusionado y reportado como desplegado por Michael el 10/12 (Lima). El cambio carga el origen mediante `findConDetallesByCodigo`.
+
+En los reintentos posteriores, Retail leyó el cuerpo de la respuesta y confirmó `400 FECHA_VENTA_FUERA_DE_RANGO`. La regla de `ValidadorPedido` rechaza `pago.fechaVenta` futura o con más de 72 horas. G4 dejó el cambio viejo rechazado y detuvo sus reintentos; no se trata de un pedido duplicado del 00157. Michael rectificó su hipótesis inicial: no se atribuye otro código a esta respuesta. Los logs del gateway registran el HTTP, pero no el cuerpo. No se reconstruye la antigüedad exacta de `fechaVenta` sin el payload y timestamp del intento rechazado.
+
+No se repitió en este caso nuevo la prueba completa de idempotencia del cambio o del reintegro. La evidencia histórica de idempotencia de creación se conserva por separado.
+
+**Otros casos recientes reportados en el contrato de G4 (§4.3):** ventas `00152` (efectivo) y `00153` (tarjeta), reintento del `00156` sin nuevo pedido, y pickup `PED-2026-PICKUP01` entregado con bloqueo de DNI ajeno. Se conservan como reporte de G4; no se sustituyen sus evidencias particulares por la traza del cambio 00157. Contrato: [G4, api-contracts.md](https://github.com/Taller-SW-Web/G4-Retail-specs/blob/develop/specs/generales/api-contracts.md#43-ventas-y-postventa-g5).
+
 ### Material de respaldo y alcance de cada evidencia
 
 - Cuatro collages de G4: POS, respuesta HTTP de su backend y correlación; recibidos en la coordinación de la prueba.
 - Consulta de Supabase: dos pedidos Retail asociados al mismo RUC ficticio.
 - Cuatro trazas del gateway: transcripción compartida por Michael con IP ocultas, HTTP, duración e identificadores coincidentes. **Confirmación textual recibida; captura original de Render solicitada y pendiente de adjuntar.**
 - Las primeras llamadas reportadas a las 04:55–04:56 UTC no se encontraron en el gateway; G4 confirmó que su backend apuntaba directamente a M1. Para acreditar el paso por gateway se usa la repetición de las 05:48–05:55 UTC.
-- No se han incorporado estas imágenes al repositorio con esta actualización. La carpeta local y Canva son soportes externos; no se inventan enlaces ni adjuntos. Tampoco se declara firmada un acta nueva.
+- Traza del cambio 00157 y comprobación de pago/vínculo: confirmados por Michael; G4 informó que comparte la captura del `201`. No se inventan adjuntos de Render ni enlaces a imágenes que no se incorporaron a este repositorio. La confirmación textual y las capturas conservadas en la coordinación son soportes distintos.
+- No se han incorporado imágenes al repositorio con esta actualización. La carpeta local y Canva son soportes externos; no se declara firmada un acta nueva.
 
-## Pendientes
+## Alcance del cierre y coordinación de la exposición
 
-1. Adjuntar la captura de Render de las cuatro trazas ya confirmadas; no repetir las llamadas solo para obtenerla.
-2. G4 debe recuperar el acceso a catálogo/precios/disponibilidad de G6 en su APIM nuevo. Bloqueo informado por Mihael el 08/12; no se ha verificado independientemente aquí el estado del despliegue de G6.
-3. Crear una venta nueva de prueba desde el POS, dentro del plazo de cambio y con su comprobante; revisar SKU, precios y cantidades actuales antes del envío.
-4. Ejecutar el cambio `CREDITO_CAMBIO`, verificar el pedido nuevo y el reintegro simulado en los logs de M2. Reintentar con la misma clave y contenido para comprobar que no duplica pedido ni reintegro.
-5. Realizar la prueba conjunta con G6 para acreditar reserva, confirmación y reintegro reales de stock, incluidas ventas offline según el contrato ampliado. El estado `ENTREGADO` y un log simulado no bastan.
-6. G4 informó que distinguirá `400` de `404` en su backend; falta confirmar ese ajuste. No impide dar por contrastado el `404` original de G5 en esta prueba.
-7. Alinear los documentos relacionados que aún conserven la R9 antigua (ESP-01, F1, acuerdo G6 y resumen AGENTS), y contrastar el contrato de G4 sobre comprobantes y responsabilidades. Esta actualización modifica solo este acuerdo; no declara verificados esos otros documentos.
+- Michael aprobó cerrar la integración bilateral con ventas, consultas, permisos, pickup y registro del cambio. Se documentan las limitaciones del inventario sin contarlas como pruebas fallidas pendientes de Retail: son validaciones conjuntas con G6 fuera de este cierre.
+- Las dos validaciones excluidas son **confirmación/consumo real de stock en G6** y **reintegro real en G6**. No se borran las funciones del contrato ni se declaran aprobadas esas validaciones.
+- G4 corrigió el acceso directo a M1: el gateway es su URL base. Su [PR #88](https://github.com/Taller-SW-Web/G4-Retail-backend/pull/88) quedó fusionado y distingue `400 PARAMETRO_INVALIDO` de `404 PEDIDO_NO_ENCONTRADO`; la fusión del PR no es, por sí sola, una comprobación del despliegue de cada rama del manejo de errores.
+- Michael confirmó los fixtures pickup `PED-2026-00053` y `PED-2026-00055` para `TIENDA-MIRAFLORES`. Son productos ficticios antiguos, no catálogo real de G6. Coordinar su uso y volver a consultar la bandeja antes de la exposición; su disponibilidad no significa que ya se haya ejecutado otra entrega.
+- Los eventos de Ventas hacia Postventa continúan por HTTP en Render según Michael. RabbitMQ está implementado, pero no activado para este cierre; no se promete acceso AMQP a Retail ni se cambia el transporte de los otros canales.
+- Adjuntar las capturas de Render recibidas a las evidencias de la presentación es una tarea de respaldo, no una prueba nueva por ejecutar. Las cuatro consultas ya están confirmadas por sus correlaciones.
 
 ## Historial
 
@@ -127,5 +152,7 @@ Los tiempos son observaciones de cuatro peticiones individuales; no son una prue
 - 2026-11-20: Pruebas base de Retail y retiro en tienda; evidencias históricas del equipo.
 - 2026-11-26: API v1.12.0 amplía el acuerdo: stock Retail gestionado por M1, cambio con `CREDITO_CAMBIO` y búsqueda por documento. Sustituye R9.
 - 2026-11-27: G4 reporta búsquedas por código, DNI y RUC correctas; se prepara un cambio por API sin enviarlo.
-- 2026-12-08: Se revisa `00076` sin cambios vinculados. G4 propone una venta nueva por plazo del POS y comprobante; informa bloqueo de catálogo G6. Michael confirma Productos simulado de nuestro lado.
+- 2026-12-08: Se revisa `00076` sin cambios vinculados. G4 propone una venta nueva por plazo del POS y comprobante; informa bloqueo de catálogo G6. La distinción de entornos de Ventas y Postventa se aclara en el cierre del 10/12.
 - 2026-12-09: G4 cambia su URL base de M1 directo al gateway, redespliega y repite cuatro consultas. Michael comparte las cuatro trazas coincidentes (`200`, `200`, `200`, `404`). Se actualiza el acuerdo separando resultados probados, evidencia pendiente de adjuntar y validación real de inventario aún pendiente.
+
+- 2026-12-10: Michael aprueba el alcance del cierre y verifica `CAMB-2026-000002` → `PED-2026-00157`. PR #96 corrige el `500` del cambio anterior; G4 confirma posteriormente `400 FECHA_VENTA_FUERA_DE_RANGO`, deja ese registro rechazado y detiene los reintentos. Reserva con ID real sin confirmación de G6 y reintegro simulado, fuera de la validación real de inventario. Se coordinan fixtures pickup para la exposición.

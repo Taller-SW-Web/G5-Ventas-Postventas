@@ -968,3 +968,7 @@ canal (opcional): `MARKETPLACE` | `CHATBOT` | `RETAIL`.
 - Sin pago que esperar: si Productos confirma la reserva, `CREADO → EN_PREPARACION` (actor `SISTEMA_PRODUCTOS`), directo a preparación.
 - Si Productos rechaza o vence la reserva (en `CREADO` o, en un caso raro, ya en `EN_PREPARACION`): `→ ANULADO` (actor `SISTEMA_PRODUCTOS`, motivo `STOCK_NO_DISPONIBLE` si se rechaza o `RESERVA_EXPIRADA` si vence). M1 publica `pedido.anulado` con `datos.devolucionId` — M2 reabre la devolución a `EN_EVALUACION` (no la cierra como fallida); al resolverla otra vez, se crea un reemplazo nuevo con una reserva nueva.
 - Al entregarse (mismo flujo de Despacho que cualquier pedido): M1 publica `pedido.entregado` con `datos.devolucionId` — M2 cierra el lado logístico del cambio (ver `ESP-08` 8.2b y regla 11).
+
+## Cobertura de la validación bilateral con Retail (10/12/2026)
+
+El cierre acordado de G5–G4 comprende ventas, consultas, permisos, pickup y registro del cambio en mostrador. `CAMB-2026-000002` creó `PED-2026-00157` (`201`, entregado, pago confirmado). La solicitud de reserva tiene ID real sin confirmación de G6 y el reintegro fue simulado en Postventa: no se presentan como confirmación/consumo o reintegro reales. Es una delimitación de la evidencia de esta entrega, no una eliminación de endpoints, campos o responsabilidades. Los casos, correlaciones y la incidencia corregida por PR #96 se detallan en el [acuerdo G4](../../integraciones/ACUERDO_G4_RETAIL.md).

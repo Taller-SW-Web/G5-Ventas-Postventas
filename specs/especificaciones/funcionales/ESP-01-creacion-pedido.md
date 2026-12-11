@@ -93,7 +93,7 @@ Se registra el pedido en estado CREADO
 2. El sistema valida que el canal esté autenticado y su token sea válido, y que envíe la cabecera `Idempotency-Key`. Si esa clave ya creó un pedido con el mismo cuerpo, devuelve ese pedido (`200`) sin crear otro.
 3. El sistema valida que el bloque `canal` identifique correctamente el origen (Marketplace, Chatbot o Retail).
 4. El sistema valida que existan uno o más ítems, cada uno con producto y cantidad válidos.
-5. El sistema consulta a Productos (F) el precio y disponibilidad de cada ítem, y solicita la reserva de stock con `POST /api/v1/inventario/reservas` (acuerdo con Productos, 2026-10-11 — ver `integraciones/ACUERDO_G6_PRODUCTOS.md`). La respuesta `202 Accepted` solo confirma que el comando fue admitido, no que la reserva ya se concretó; el resultado definitivo llega después de forma asíncrona. **Excepto para `RETAIL`** (confirmado 2026-10-12 con G4): el POS ya descontó el stock central de Productos directamente al momento de la venta, antes de esta llamada — M1 no reserva ni confirma nada con Productos para este canal, solo registra el pedido (ver regla 13).
+5. El sistema consulta a Productos (F) el precio y disponibilidad de cada ítem, y solicita la reserva de stock con `POST /api/v1/inventario/reservas` (acuerdo con Productos, 2026-10-11 — ver `integraciones/ACUERDO_G6_PRODUCTOS.md`). La respuesta `202 Accepted` solo confirma que el comando fue admitido, no que la reserva ya se concretó; el resultado definitivo llega después de forma asíncrona. **También para `RETAIL`** (acuerdo G4/G6 del 2026-11-26, sustituye R9): M1 solicita la reserva y confirma el consumo al recibir el resultado favorable. La admisión de la petición no demuestra reserva completada. Si el rechazo llega después, la venta de tienda no se anula automáticamente; se registra para revisión, según API 1.1.
 6. Si se incluyó el bloque `cupon`, el sistema valida su vigencia y calcula el descuento aplicable.
 7. El sistema valida que el bloque `envio` incluya una dirección de entrega existente — excepto para `RETAIL`, donde `envio` es opcional y en su lugar se valida `tiendaId` (ver regla 13).
 8. El sistema valida que el bloque `contacto` incluya al menos un medio de contacto.
@@ -107,10 +107,14 @@ Se registra el pedido en estado CREADO
 
 ### 7.1.1 Variante Retail (acuerdo G4)
 
-1. Retail envía la venta ya cobrada en el POS, con `envio.tiendaId` en lugar de dirección y los datos del cobro (`metodoPago` `EFECTIVO`, `TARJETA_POS` o `MIXTO`, `referenciaOperacion`, montos de `MIXTO`).
-2. No se consulta stock a Productos (F): el producto ya salió de la tienda.
+1. Retail envía la venta ya cobrada en el POS, con `envio.tiendaId` en lugar de dirección y los datos del cobro (`metodoPago` `EFECTIVO`, `TARJETA_POS`, `MIXTO` o `CREDITO_CAMBIO`, `referenciaOperacion`, montos de `MIXTO`).
+2. M1 solicita reserva de stock en Productos y confirma el consumo al llegar su resultado favorable; Retail no descuenta las mismas unidades por su cuenta (acuerdo del 26/11, sustituye R9). Si Productos no admite la reserva se aplica el error y reintento de API 1.1. El ID real de la operación no acredita que G6 ya la haya confirmado.
 3. El pedido se persiste en `PAGADO` (pago `CONFIRMADO`) y, en la misma operación, pasa a `ENTREGADO` (actor `CLIENTE`, motivo `ENTREGA_INMEDIATA_EN_TIENDA`).
 4. Si la venta se registró sin conexión, `fechaVenta` (UTC, máximo 72 horas antes) se usa como fecha del pedido y del historial `PAGADO → ENTREGADO`. El historial `null → PAGADO` siempre registra la hora real de la llamada (RNF-03).
+
+**Cambio de mostrador (acuerdo 26/11):** además de los medios de pago de una venta normal, `pago.metodoPago` admite `CREDITO_CAMBIO`, con `montoCreditoCambio`, `pedidoOrigenId` e `itemsDevueltos`; el crédito más efectivo y tarjeta suma el total. El origen existe, está entregado y contiene los SKU/cantidades devueltos. Los campos, reglas y códigos exactos están en [API de Ventas, 1.1](../../api/api-ventas.md). M2 procesa el evento de entrega con `datos.cambioTienda` para reintegrar lo devuelto; no es el reemplazo de F3 que se despacha por G2.
+
+La tabla de campos y reglas de Retail previa al 26/11 se lee con esta ampliación; no limita los medios de pago a los tres iniciales. La cobertura probada del cierre del 10/12 está en el [acuerdo G4](../../../integraciones/ACUERDO_G4_RETAIL.md): no se declara inventario real confirmado en G6.
 
 ### 7.2 Flujos alternativos
 
@@ -172,9 +176,9 @@ Se registra el pedido en estado CREADO
 | `envio`      | `tiendaId`          | Texto                   | Sí, solo `RETAIL` | Código de la tienda donde ocurrió la venta (ej. `TIENDA-MIRAFLORES`). Reemplaza a `direccionId` para este canal — el cliente se lleva el producto en el momento, nunca hay envío a domicilio (confirmado 2026-10-12 con G4). |
 | `contacto`   | `telefono`          | Texto                   | Condicional | Al menos uno entre `telefono` y `email` es obligatorio.          |
 | `contacto`   | `email`             | Texto                   | Condicional | Al menos uno entre `telefono` y `email` es obligatorio.          |
-| `pago`       | `metodo`            | Enumeración             |      Sí     | Medio de pago declarado por el cliente (referencia, no procesamiento). Para `RETAIL`: `EFECTIVO` \| `TARJETA_POS` \| `MIXTO` (confirmado 2026-10-12 con G4). |
+| `pago`       | `metodo`            | Enumeración             |      Sí     | Medio de pago declarado por el cliente (referencia, no procesamiento). Para `RETAIL`: `EFECTIVO` \| `TARJETA_POS` \| `MIXTO` \| `CREDITO_CAMBIO` (ampliación 26/11). |
 | `pago`       | `referencia`        | Texto                   |      No     | Referencia externa del medio de pago, si aplica.                 |
-| `pago`       | `referenciaOperacion` | Texto                 | Sí, si `RETAIL` con `TARJETA_POS` o `MIXTO` | Número de voucher del POS. No se guarda código de autorización ni últimos 4 dígitos — el arqueo queda del lado de Retail. |
+| `pago`       | `referenciaOperacion` | Texto                 | Sí, si `RETAIL` con `TARJETA_POS` o `MIXTO`, o `CREDITO_CAMBIO` con `montoTarjeta` > 0 | Número de voucher del POS. No se guarda código de autorización ni últimos 4 dígitos — el arqueo queda del lado de Retail. |
 | `pago`       | `montoEfectivo` / `montoTarjeta` | Decimal     | Sí, solo si `metodo: MIXTO` | Desglose del pago combinado en una venta `RETAIL`.               |
 | `pago`       | `fechaVenta`        | Fecha/hora (UTC, ISO-8601) | No (solo `RETAIL`, venta sin conexión) | Fecha real de la venta, hasta 72 h atrás (regla 13), ej. `2026-10-11T14:20:00Z`. No reemplaza el `fechaHora` de trazabilidad (RNF-03), que siempre registra el momento real de la llamada. |
 

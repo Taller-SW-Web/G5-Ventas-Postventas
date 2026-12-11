@@ -63,7 +63,7 @@ Esta funcionalidad **no incluye**: carrito/checkout de los canales (responsabili
 | Dependencia | Responsabilidad |
 |---|---|
 | Seguridad y Usuarios (G) | Emitir el token JWT, validar rol y aportar datos de contacto del cliente. |
-| Productos y Ofertas (F) | Confirmar precio/disponibilidad al crear el pedido y recibir aviso de movimientos de stock al anular. **Excepto Retail:** el POS descuenta el stock central directo con Productos al momento de la venta; M1 no reserva ni confirma nada para este canal (confirmado 2026-10-12 con G4). |
+| Productos y Ofertas (F) | Confirmar precio/disponibilidad al crear el pedido y recibir aviso de movimientos de stock al anular. **También Retail:** desde el acuerdo del 26/11, M1 solicita reserva y confirma consumo tras el resultado favorable de Productos. Sustituye la R9 antigua; el POS no duplica ese descuento. La validación real de inventario se distingue del registro del pedido. |
 | Despacho y Entrega (E) | Recibir `POST /api/v1/despachos` cuando el pedido está físicamente preparado y sellado (**no** apenas pasa a `EN_PREPARACION` — falta decidir qué señal de nuestro lado dispara esa llamada, ver `AGENTS.md` sección 4), y notificar los cambios por el webhook genérico de `api-ventas.md` 1.5 (`DESPACHO_EN_CAMINO` → `DESPACHADO`, `DESPACHO_ENTREGADO` → `ENTREGADO`, `DESPACHO_DEVUELTO_A_ORIGEN` → `ANULADO`). F1 **nunca** asigna repartidor, ruta ni zona — solo consume el evento. **Excepto Retail:** Despacho no participa en absoluto; F1 transiciona a `ENTREGADO` en la misma operación de creación (confirmado 2026-10-12 con G4). |
 | Pasarela de Pagos (Externa) | Emitir la notificación de cobro exitoso (`CREADO → PAGADO`) o fallo, vía `1.2`. Quién la invoca depende del canal: para Marketplace, M1 invoca al simulador compartido inmediatamente tras crear el pedido; para Chatbot, su propio backend notifica `1.2` directamente con su propia simulación de pago; para Retail, no aplica — el cobro ya ocurrió en el POS antes de la creación, el pedido nace `PAGADO` y nunca se invoca `1.2` (ver `AGENTS.md` sección 2, punto 8). |
 | Canales A/B/C | Crear y consultar pedidos; solicitar anulación directa de pedidos `CREADO` por abandono o timeout de pago. |
@@ -103,7 +103,7 @@ El sistema DEBE permitir crear un pedido a partir de una solicitud de un canal, 
 
 - **DADO** una venta de mostrador donde el cliente ya pagó físicamente en el POS de la tienda.
 - **CUANDO** Retail envía `POST /pedidos` con `canal.tipo: RETAIL`, los datos declarados del cobro en el bloque `pago` (`metodoPago`, `referenciaOperacion`, y `montoEfectivo`/`montoTarjeta` si es mixto) y `envio.tiendaId` en vez de dirección.
-- **ENTONCES** el sistema persiste el pedido directo en estado `PAGADO` (no `CREADO`), registra el primer historial como `null → PAGADO` con actor del canal, no invoca al simulador de pasarela ni espera ninguna notificación de pago (`1.2`), y no reserva/confirma stock con Productos (F) — el POS ya lo descontó directo del inventario central.
+- **ENTONCES** el sistema persiste el pedido directo en estado `PAGADO` (no `CREADO`), registra el primer historial como `null → PAGADO` con actor del canal, no invoca al simulador de pasarela ni espera ninguna notificación de pago (`1.2`), y solicita la reserva/confirmación de stock en Productos según API 1.1 (acuerdo 26/11, sustituye R9). Que el pedido esté entregado no acredita la confirmación de G6.
 
 #### CA-01d. Pedido Retail transiciona a ENTREGADO en la misma operación (confirmado 2026-10-12 con G4)
 
@@ -242,7 +242,7 @@ Las rutas, cuerpos, respuestas y códigos específicos se centralizan en `specs/
 | Criterios | Verificación automatizada | Nivel | Evidencia esperada |
 |---|---|---|---|
 | CA-01 a CA-03 | Crear pedidos válidos con payload completo (`contacto`, `envio`, `pago`), con datos incompletos y sin stock. | Unitaria e integración | Pedido `CREADO` con historial; `400`/`409` según corresponda. |
-| CA-01c y CA-01d | Crear un pedido con `canal.tipo: RETAIL` y datos de cobro del POS, incluyendo una venta reconciliada offline con `fechaVenta`. | Unitaria e integración | Pedido persistido directo en `PAGADO` y luego `ENTREGADO` en la misma operación; dos historiales (`null → PAGADO`, `PAGADO → ENTREGADO` con actor `CLIENTE`); sin llamada a `1.2`, a Despacho ni a reserva de stock. |
+| CA-01c y CA-01d | Crear un pedido con `canal.tipo: RETAIL` y datos de cobro del POS, incluyendo una venta reconciliada offline con `fechaVenta`. | Unitaria e integración | Pedido persistido directo en `PAGADO` y luego `ENTREGADO` en la misma operación; dos historiales (`null → PAGADO`, `PAGADO → ENTREGADO` con actor `CLIENTE`); sin llamada a `1.2` ni a Despacho; con solicitud de reserva y confirmación de stock según el contrato del 26/11. Verificar la operación de G6 por separado del estado entregado del pedido. |
 | CA-04 a CA-06 | Consultar por id existente/inexistente y listar filtrando por cliente/estado. | Integración | `200` con detalle completo; `404` para inexistente; listado correctamente filtrado. |
 | CA-07 y CA-08 | Ejecutar una transición válida y una inválida (salto de estado). | Unitaria e integración | Transición aplicada con evento publicado; `409` sin cambios para la inválida. |
 | CA-09 y CA-10 | Simular el evento de entrega de Despacho, incluyendo un reintento del mismo evento. | Integración | Transición a `ENTREGADO` una sola vez, sin duplicar historial ni evento. |
@@ -259,3 +259,7 @@ La funcionalidad se considera completa cuando:
 - El historial es consultable y completo para cualquier pedido.
 - M2 y los demás módulos solo modifican el pedido a través del endpoint de transición de F1 — nunca escriben directamente sobre sus tablas.
 - La evidencia de pruebas puede trazarse hacia cada criterio de aceptación.
+
+## Actualización de integración Retail (10/12/2026)
+
+El cambio comercial en tienda crea una venta con `CREDITO_CAMBIO` (API 1.1), diferente de la orden `REEMPLAZO` de F3. El cierre bilateral y las evidencias están en [ACUERDO_G4_RETAIL.md](../../integraciones/ACUERDO_G4_RETAIL.md). El caso 00157 acredita el registro del cambio; la confirmación/consumo y el reintegro reales en G6 quedan fuera de la cobertura de ese cierre.
