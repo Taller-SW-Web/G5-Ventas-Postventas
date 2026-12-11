@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1780" height="1060" viewBox="0 0 1780 1060" role="img" aria-label="Módulo D: Ventas y Postventa (G5) — Diagrama de Despliegue Final (Hito 6)">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#475569"/></marker>
+<marker id="arrow-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#B45309"/></marker>
+<marker id="arrow-obs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#5B4B8A"/></marker>
+</defs>
+<rect width="1780" height="1060" fill="#FFFFFF"/>
+<text x="890.0" y="40" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#0F172A" text-anchor="middle">Módulo D: Ventas y Postventa (G5) — Diagrama de Despliegue Final (Hito 6)</text>
+<text x="890.0" y="65" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" fill="#475569" text-anchor="middle">Infraestructura real en producción (2026-12-10): Vercel, Render, Supabase, CloudAMQP, Grafana Cloud y Azure APIM</text>
+<rect x="40" y="100" width="350" height="240" rx="12" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.8" stroke-dasharray="9 5"/>
+<text x="56.0" y="124.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#0F172A" text-anchor="start">Vercel (Edge / HTTPS)</text>
+<text x="56.0" y="142.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start" font-style="italic">Auto-deploy desde GitHub Actions</text>
+<rect x="65" y="160" width="300" height="150" rx="10" fill="#438DD5" stroke="#2E6295" stroke-width="2"/>
+<text x="215.0" y="185.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Frontend-Venta-Postventa</text>
+<text x="215.0" y="205.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[React 19 + Vite + Mantine UI]</text>
+<text x="215.0" y="223.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Portal Gestor (/admin/*) y Cliente</text>
+<text x="215.0" y="238.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">(/mis-pedidos)</text>
+<text x="215.0" y="254.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Lighthouse Accesibilidad: 100 en prod</text>
+<text x="215.0" y="269.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Cabeceras OWASP en vercel.json</text>
+<rect x="450" y="100" width="840" height="440" rx="12" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.8" stroke-dasharray="9 5"/>
+<text x="466.0" y="124.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#0F172A" text-anchor="start">Render (Plan Free · 4 Contenedores Docker)</text>
+<text x="466.0" y="142.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start" font-style="italic">Auto-Deploy: After CI Checks Pass · Cold start ~40–120 s tras 15 min inactivo</text>
+<rect x="480" y="165" width="360" height="145" rx="10" fill="#2E6DA4" stroke="#1E4B73" stroke-width="2"/>
+<text x="660.0" y="190.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">g5-api-gateway.onrender.com</text>
+<text x="660.0" y="210.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[Docker · Spring Cloud Gateway]</text>
+<text x="660.0" y="228.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">SEGURIDAD_HABILITADA=true (desde 09/12)</text>
+<text x="660.0" y="243.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">CORS, Correlation-Id, /actuator/prometheus</text>
+<rect x="900" y="165" width="360" height="145" rx="10" fill="#1168BD" stroke="#0B4884" stroke-width="2"/>
+<text x="1080.0" y="190.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">g5-servicio-ventas.onrender.com</text>
+<text x="1080.0" y="210.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[Docker · M1 Ventas · Java 21]</text>
+<text x="1080.0" y="228.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">SEGURIDAD_HABILITADA=true</text>
+<text x="1080.0" y="243.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">PASARELA_SIMULADA=false ·</text>
+<text x="1080.0" y="259.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">POSTVENTA_SIMULADO=false</text>
+<text x="1080.0" y="274.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">INTEGRACION_SIMULADA=false (G6) ·</text>
+<rect x="480" y="360" width="360" height="145" rx="10" fill="#1168BD" stroke="#0B4884" stroke-width="2"/>
+<text x="660.0" y="385.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">g5-ventas-postventas-</text>
+<text x="660.0" y="403.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">backend.onrender.com</text>
+<text x="660.0" y="423.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[Docker · M2 Postventa · Java 21]</text>
+<text x="660.0" y="441.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">SEGURIDAD_HABILITADA=true</text>
+<text x="660.0" y="456.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">EVIDENCIAS_ALMACEN=supabase</text>
+<text x="660.0" y="472.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">SECURITY_APIM_KEY (Azure APIM G7)</text>
+<rect x="900" y="360" width="360" height="145" rx="10" fill="#5C85AD" stroke="#3D5F80" stroke-width="2"/>
+<text x="1080.0" y="385.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">g5-simulador-pasarela.onrender.com</text>
+<text x="1080.0" y="405.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[Docker · Simulador · Java 21]</text>
+<text x="1080.0" y="423.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Cobros Marketplace y extornos F4</text>
+<text x="1080.0" y="438.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Regla PASARELA_RECHAZAR_MONTOS</text>
+<text x="1080.0" y="454.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">/actuator/prometheus (Basic Auth)</text>
+<rect x="450" y="595" width="840" height="260" rx="12" fill="#ECFDF5" stroke="#34D399" stroke-width="1.8" stroke-dasharray="9 5"/>
+<text x="466.0" y="619.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#0F172A" text-anchor="start">Capa de Datos y Mensajería Administrada</text>
+<text x="466.0" y="637.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start" font-style="italic">Conexiones TLS cifradas desde Render</text>
+<path d="M480,664 A120.0,14 0 0 1 720,664 V811 A120.0,14 0 0 1 480,811 Z" fill="#1F7A5C" stroke="#13523D" stroke-width="2"/>
+<ellipse cx="600.0" cy="664" rx="120.0" ry="14" fill="#1F7A5C" stroke="#13523D" stroke-width="2"/>
+<text x="600.0" y="696.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Supabase PostgreSQL</text>
+<text x="600.0" y="713.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#D1FAE5" text-anchor="middle" font-style="italic">[Esquema ventas]</text>
+<text x="600.0" y="731.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">Exclusivo de M1</text>
+<text x="600.0" y="746.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">JDBC sobre TLS (SSL)</text>
+<path d="M750,664 A120.0,14 0 0 1 990,664 V811 A120.0,14 0 0 1 750,811 Z" fill="#1F7A5C" stroke="#13523D" stroke-width="2"/>
+<ellipse cx="870.0" cy="664" rx="120.0" ry="14" fill="#1F7A5C" stroke="#13523D" stroke-width="2"/>
+<text x="870.0" y="696.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Supabase PostgreSQL</text>
+<text x="870.0" y="713.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#D1FAE5" text-anchor="middle" font-style="italic">[Esquema postventa]</text>
+<text x="870.0" y="731.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">Exclusivo de M2</text>
+<text x="870.0" y="746.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#FFFFFF" text-anchor="middle">+ Bucket privado evidencias</text>
+<rect x="1020" y="665" width="240" height="150" rx="10" fill="#C26D1F" stroke="#8A4B12" stroke-width="2"/>
+<text x="1140.0" y="690.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">CloudAMQP (RabbitMQ)</text>
+<text x="1140.0" y="710.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[TLS / AMQPS]</text>
+<text x="1140.0" y="728.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Eventos M1 → M2 (outbox)</text>
+<text x="1140.0" y="743.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Confirmación de publicación y</text>
+<text x="1140.0" y="759.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">DLQ</text>
+<rect x="40" y="595" width="350" height="260" rx="12" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.8" stroke-dasharray="9 5"/>
+<text x="56.0" y="619.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#0F172A" text-anchor="start">Grafana Cloud (Hito 6)</text>
+<text x="56.0" y="637.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start" font-style="italic">Monitoreo y métricas en producción</text>
+<rect x="65" y="660" width="300" height="165" rx="10" fill="#5B4B8A" stroke="#3D3161" stroke-width="2"/>
+<text x="215.0" y="685.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Prometheus + Dashboards</text>
+<text x="215.0" y="705.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[Scrape /actuator/prometheus]</text>
+<text x="215.0" y="723.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Autenticación Basic Auth</text>
+<text x="215.0" y="738.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">(MetricasBasicAuthFilter)</text>
+<text x="215.0" y="754.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Métricas JVM, HTTP, latencia y salud de</text>
+<text x="215.0" y="769.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">los 4 servicios Render</text>
+<rect x="1360" y="100" width="380" height="755" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="9 5"/>
+<text x="1376.0" y="124.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#0F172A" text-anchor="start">Nubes de Módulos Externos</text>
+<text x="1376.0" y="142.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start" font-style="italic">Comunicación HTTPS + JWT RS256</text>
+<rect x="1390" y="160" width="320" height="115" rx="10" fill="#6B7280" stroke="#4B5563" stroke-width="2"/>
+<text x="1550.0" y="185.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">G7 Seguridad (Render + Azure APIM)</text>
+<text x="1550.0" y="205.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[g7-seguridad-apim.azure-api.net]</text>
+<text x="1550.0" y="223.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Tokens M2M vía APIM (30 req/min)</text>
+<text x="1550.0" y="238.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">JWKS y Login/MFA en g7-auth-service</text>
+<rect x="1390" y="300" width="320" height="105" rx="10" fill="#6B7280" stroke="#4B5563" stroke-width="2"/>
+<text x="1550.0" y="325.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">G2 Despacho (Render)</text>
+<text x="1550.0" y="345.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[taller-api-gateway.onrender.com]</text>
+<text x="1550.0" y="363.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Despachos/cancelaciones y webhook 1.5</text>
+<rect x="1390" y="430" width="320" height="105" rx="10" fill="#6B7280" stroke="#4B5563" stroke-width="2"/>
+<text x="1550.0" y="455.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">G6 Productos (Azure APIM)</text>
+<text x="1550.0" y="475.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[apim-g6-productos-chile.azure-api.net]</text>
+<text x="1550.0" y="493.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">HTTP H5 integrado en vivo + evidencia-cupon</text>
+<text x="1550.0" y="508.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">(1.17)</text>
+<rect x="1390" y="560" width="320" height="110" rx="10" fill="#6B7280" stroke="#4B5563" stroke-width="2"/>
+<text x="1550.0" y="585.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Canales: G1, G3 y G4</text>
+<text x="1550.0" y="605.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[Vercel / Railway / Render]</text>
+<text x="1550.0" y="623.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Consumen M1/M2 directos (S2S)</text>
+<text x="1550.0" y="638.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">G1 recibe webhook H-05</text>
+<rect x="1390" y="695" width="320" height="125" rx="10" fill="#5C85AD" stroke="#3D5F80" stroke-width="2"/>
+<text x="1550.0" y="720.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">GitHub Actions (CI/CD)</text>
+<text x="1550.0" y="740.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#E2E8F0" text-anchor="middle" font-style="italic">[Tests + Docker + Smoke + SemVer]</text>
+<text x="1550.0" y="758.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">Compila, valida OpenAPI/ArchUnit,</text>
+<text x="1550.0" y="773.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.8" font-weight="400" fill="#FFFFFF" text-anchor="middle">verifica /actuator/health y 401 en vivo</text>
+<path d="M365.0,235.0 L480.0,235.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="378.2" y="208.8" width="87.5" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="422.0" y="223.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">HTTPS / JWT</text>
+<path d="M660.0,310.0 L660.0,335.0 L1080.0,335.0 L1080.0,310.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+<path d="M840.0,235.0 L900.0,235.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="838.0" y="210.8" width="64.0" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="870.0" y="225.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">/v1</text>
+<path d="M660.0,310.0 L660.0,360.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="603.0" y="323.8" width="64.0" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="635.0" y="338.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">/v2</text>
+<path d="M840.0,435.0 L900.0,435.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="838.0" y="408.8" width="64.0" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="870.0" y="423.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">Extorno</text>
+<path d="M1080.0,310.0 L1080.0,360.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect x="1078.0" y="323.8" width="64.0" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="1110.0" y="338.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">Cobro</text>
+<path d="M600.0,540.0 L600.0,650.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="521.0" y="558.8" width="68.0" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="555.0" y="573.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">JDBC TLS</text>
+<path d="M870.0,540.0 L870.0,650.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="816.5" y="558.8" width="107.0" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="870.0" y="573.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">JDBC + Storage</text>
+<path d="M1140.0,540.0 L1140.0,665.0" fill="none" stroke="#B45309" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#arrow-async)"/>
+<rect x="1146.0" y="558.8" width="64.0" height="22.5" rx="5" fill="#FFFFFF" stroke="#B45309" stroke-width="1"/>
+<text x="1178.0" y="573.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">AMQPS</text>
+<path d="M215.0,595.0 L215.0,435.0 L450.0,435.0" fill="none" stroke="#5B4B8A" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 4" marker-end="url(#arrow-obs)"/>
+<rect x="148.5" y="476.5" width="133.0" height="37.0" rx="5" fill="#FFFFFF" stroke="#5B4B8A" stroke-width="1"/>
+<text x="215.0" y="491.5" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">Scrape /prometheus</text>
+<text x="215.0" y="506.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">(Basic Auth)</text>
+<path d="M1290.0,315.0 L1360.0,315.0" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect x="1281.2" y="288.8" width="87.5" height="22.5" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1"/>
+<text x="1325.0" y="303.8" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.2" font-weight="500" fill="#1E293B" text-anchor="middle">HTTPS / JWT</text>
+<rect x="220" y="915" width="1310" height="42" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="234" y="926" width="24" height="20" rx="4" fill="#438DD5" stroke="#2E6295" stroke-width="1.5"/>
+<text x="266.0" y="940.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#334155" text-anchor="start">Frontend (Vercel)</text>
+<rect x="449" y="926" width="24" height="20" rx="4" fill="#1168BD" stroke="#0B4884" stroke-width="1.5"/>
+<text x="481.0" y="940.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#334155" text-anchor="start">Core M1/M2 (Render)</text>
+<rect x="664" y="926" width="24" height="20" rx="4" fill="#1F7A5C" stroke="#13523D" stroke-width="1.5"/>
+<text x="696.0" y="940.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#334155" text-anchor="start">Supabase (BD/Storage)</text>
+<rect x="879" y="926" width="24" height="20" rx="4" fill="#C26D1F" stroke="#8A4B12" stroke-width="1.5"/>
+<text x="911.0" y="940.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#334155" text-anchor="start">CloudAMQP (RabbitMQ)</text>
+<rect x="1094" y="926" width="24" height="20" rx="4" fill="#5B4B8A" stroke="#3D3161" stroke-width="1.5"/>
+<text x="1126.0" y="940.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#334155" text-anchor="start">Grafana Cloud (H6)</text>
+<rect x="1309" y="926" width="24" height="20" rx="4" fill="#6B7280" stroke="#4B5563" stroke-width="1.5"/>
+<text x="1341.0" y="940.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="500" fill="#334155" text-anchor="start">Servicios Externos</text>
+<text x="890.0" y="995.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#64748B" text-anchor="middle">Nota: Los canales S2S (G1, G3, G4) y Despacho (G2) invocan M1/M2 directamente en Render para evitar el desafío Cloudflare del Gateway gratuito.</text>
+</svg>
