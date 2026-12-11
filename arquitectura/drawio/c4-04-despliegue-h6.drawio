@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-11T12:52:00.000Z" agent="G5-Arquitectura" version="24.7.0" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-11T14:26:00.000Z" agent="G5-Arquitectura" version="24.7.0" type="device">
   <diagram id="c4-04-despliegue-h6" name="c4-04-despliegue-h6">
     <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1780" pageHeight="1060" math="0" shadow="0">
       <root>
@@ -8,7 +8,7 @@
         <mxCell id="2" value="&lt;b&gt;Módulo D: Ventas y Postventa (G5) — Diagrama de Despliegue Final (Hito 6)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=22;fontColor=#0F172A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="40.0" y="10.0" width="1700.0" height="34.0" as="geometry" />
         </mxCell>
-        <mxCell id="3" value="Infraestructura real en producción (2026-12-10): Vercel, Render, Supabase, CloudAMQP, Grafana Cloud y Azure APIM" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=13;fontColor=#475569;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="3" value="Infraestructura real en producción (2026-12-11): Vercel, Render, Supabase, CloudAMQP, Grafana Cloud y Azure APIM" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=13;fontColor=#475569;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="40.0" y="44.0" width="1700.0" height="26.0" as="geometry" />
         </mxCell>
         <mxCell id="4" value="&lt;div style=&quot;text-align:left;&quot;&gt;&lt;b style=&quot;font-size:14px;color:#0F172A;&quot;&gt;Vercel (Edge / HTTPS)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:11px;color:#475569;&quot;&gt;Auto-deploy desde GitHub Actions&lt;/i&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#F5F3FF;strokeColor=#A78BFA;strokeWidth=1.8;dashed=1;dashPattern=8 4;fontFamily=Segoe UI;" vertex="1" parent="1">
@@ -31,7 +31,7 @@ PASARELA_SIMULADA=false · POSTVENTA_SIMULADO=false
 INTEGRACION_SIMULADA=false (G6) · CUPONES_SIMULADO=false&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="900.0" y="165.0" width="360.0" height="145.0" as="geometry" />
         </mxCell>
-        <mxCell id="9" value="&lt;b style=&quot;font-size:13px;&quot;&gt;g5-ventas-postventas-backend.onrender.com&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[Docker · M2 Postventa · Java 21]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;SEGURIDAD_HABILITADA=true
+        <mxCell id="9" value="&lt;b style=&quot;font-size:13px;&quot;&gt;g5-ventas-postventas-backend.onrender.com&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[Docker · M2 Postventa · Java 21]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;SEGURIDAD_HABILITADA=true · INTEGRACION_SIMULADA=false (11/12)
 EVIDENCIAS_ALMACEN=supabase
 SECURITY_APIM_KEY (Azure APIM G7)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="480.0" y="360.0" width="360.0" height="145.0" as="geometry" />
@@ -52,8 +52,8 @@ JDBC sobre TLS (SSL)&lt;/span&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1
 + Bucket privado evidencias&lt;/span&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;verticalAlign=middle;align=center;spacing=6;fillColor=#1F7A5C;strokeColor=#13523D;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="750.0" y="650.0" width="240.0" height="175.0" as="geometry" />
         </mxCell>
-        <mxCell id="14" value="&lt;b style=&quot;font-size:13px;&quot;&gt;CloudAMQP (RabbitMQ)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[TLS / AMQPS]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Eventos M1 → M2 (outbox)
-Confirmación de publicación y DLQ&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#C26D1F;strokeColor=#8A4B12;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxCell id="14" value="&lt;b style=&quot;font-size:13px;&quot;&gt;CloudAMQP (RabbitMQ)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#475569;&quot;&gt;[Implementado H5 · Inactivo]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;EVENTOS_ASINCRONOS no config. (default false)
+Eventos M1 → M2 salen por HTTP&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#F3F4F6;strokeColor=#6B7280;fontColor=#1F2937;strokeWidth=2;dashed=1;dashPattern=7 4;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="1020.0" y="665.0" width="240.0" height="150.0" as="geometry" />
         </mxCell>
         <mxCell id="15" value="&lt;div style=&quot;text-align:left;&quot;&gt;&lt;b style=&quot;font-size:14px;color:#0F172A;&quot;&gt;Grafana Cloud (Hito 6)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:11px;color:#475569;&quot;&gt;Monitoreo y métricas en producción&lt;/i&gt;&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fillColor=#F5F3FF;strokeColor=#8B5CF6;strokeWidth=1.8;dashed=1;dashPattern=8 4;fontFamily=Segoe UI;" vertex="1" parent="1">
@@ -76,8 +76,8 @@ JWKS y Login/MFA en g7-auth-service&lt;/span&gt;" style="rounded=1;arcSize=10;wh
         <mxCell id="20" value="&lt;b style=&quot;font-size:13px;&quot;&gt;G6 Productos (Azure APIM)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[apim-g6-productos-chile.azure-api.net]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;HTTP H5 integrado en vivo + evidencia-cupon (1.17)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#6B7280;strokeColor=#4B5563;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="1390.0" y="430.0" width="320.0" height="105.0" as="geometry" />
         </mxCell>
-        <mxCell id="21" value="&lt;b style=&quot;font-size:13px;&quot;&gt;Canales: G1, G3 y G4&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[Vercel / Railway / Render]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Consumen M1/M2 directos (S2S)
-G1 recibe webhook H-05&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#6B7280;strokeColor=#4B5563;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+        <mxCell id="21" value="&lt;b style=&quot;font-size:13px;&quot;&gt;Canales: G1, G3 y G4&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[Vercel / Railway / Render]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;G1 y G4 entran por API Gateway
+G3 llama directo a M1/M2 · G1 recibe H-05&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#6B7280;strokeColor=#4B5563;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="1390.0" y="560.0" width="320.0" height="110.0" as="geometry" />
         </mxCell>
         <mxCell id="22" value="&lt;b style=&quot;font-size:13px;&quot;&gt;GitHub Actions (CI/CD)&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[Tests + Docker + Smoke + SemVer]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Compila, valida OpenAPI/ArchUnit,
@@ -163,8 +163,8 @@ verifica /actuator/health y 401 en vivo&lt;/span&gt;" style="rounded=1;arcSize=1
             <mxPoint x="1140.0" y="665.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="39" value="AMQPS" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#B45309;fontColor=#1E293B;fontSize=11;fontFamily=Segoe UI;" vertex="1" parent="1">
-          <mxGeometry x="1144.0" y="558.5" width="68.0" height="23.0" as="geometry" />
+        <mxCell id="39" value="AMQP (inactivo)" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#B45309;fontColor=#1E293B;fontSize=11;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1122.0" y="558.5" width="120.0" height="23.0" as="geometry" />
         </mxCell>
         <mxCell id="40" value="" style="endArrow=classic;startArrow=none;html=1;rounded=1;jumpStyle=arc;jumpSize=7;strokeColor=#5B4B8A;strokeWidth=2;dashed=1;dashPattern=7 4;" edge="1" parent="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
@@ -208,10 +208,10 @@ verifica /actuator/health y 401 en vivo&lt;/span&gt;" style="rounded=1;arcSize=1
         <mxCell id="50" value="Supabase (BD/Storage)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=12;fontColor=#334155;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="694.0" y="923.0" width="177.0" height="26.0" as="geometry" />
         </mxCell>
-        <mxCell id="51" value="" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#C26D1F;strokeColor=#8A4B12;strokeWidth=1.5;" vertex="1" parent="1">
+        <mxCell id="51" value="" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#6B7280;strokeWidth=1.5;dashed=1;dashPattern=4 3;" vertex="1" parent="1">
           <mxGeometry x="879.0" y="926.0" width="24.0" height="20.0" as="geometry" />
         </mxCell>
-        <mxCell id="52" value="CloudAMQP (RabbitMQ)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=12;fontColor=#334155;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="52" value="CloudAMQP (H5, inactivo)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=12;fontColor=#334155;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="909.0" y="923.0" width="177.0" height="26.0" as="geometry" />
         </mxCell>
         <mxCell id="53" value="" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#5B4B8A;strokeColor=#3D3161;strokeWidth=1.5;" vertex="1" parent="1">
@@ -226,8 +226,8 @@ verifica /actuator/health y 401 en vivo&lt;/span&gt;" style="rounded=1;arcSize=1
         <mxCell id="56" value="Servicios Externos" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=12;fontColor=#334155;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="1339.0" y="923.0" width="177.0" height="26.0" as="geometry" />
         </mxCell>
-        <mxCell id="57" value="Nota: Los canales S2S (G1, G3, G4) y Despacho (G2) invocan M1/M2 directamente en Render para evitar el desafío Cloudflare del Gateway gratuito." style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=12;fontColor=#64748B;strokeColor=none;fillColor=none;" vertex="1" parent="1">
-          <mxGeometry x="346.0" y="981.0" width="1087.9" height="24.0" as="geometry" />
+        <mxCell id="57" value="Nota: G1 y G4 entran por API Gateway; G3 (Chatbot), G2 (Despacho) y G6 (evidencia de cupón) invocan M1/M2 directamente. Eventos M1 → M2 salen por HTTP." style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=12;fontColor=#64748B;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="316.3" y="981.0" width="1147.4" height="24.0" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

@@ -1,35 +1,91 @@
 # Acuerdo con G1 — Marketplace (Canal A)
 
-Confirmado con el equipo de Marketplace (contacto: Jim). Última actualización: 2026-10-10.
+Confirmado con el equipo de Marketplace (PO: Jim). **Última actualización:** 2026-12-11 (integración probada y verificada en producción).
 
-## Qué consumimos de ellos
+- **Entrada a G5:** `https://g5-api-gateway.onrender.com` (validación JWT activa en Gateway desde `2026-12-09`; registra `consumidor=servicio:modulo-marketplace`).
+- **Webhook saliente hacia G1:** `https://g1-marketplace-backend.onrender.com/api/v1/webhooks/ventas/envios` (`MARKETPLACE_SIMULADO=false` en producción).
+- **Autenticación G1 → G5:** Token de servicio de Seguridad (G7) con `client_id = modulo-marketplace` (audiencias `api-ventas` / `api-postventa`) y **token de usuario** (rol `CLIENTE`) para vistas y acciones del cliente.
+- **Scopes concedidos a `modulo-marketplace`:** `ventas:pedidos:crear`, `ventas:pedidos:anular`, `postventa:devoluciones:escribir`, `postventa:reclamos:escribir`. *(No tiene `ventas:pedidos:consultar`: nunca consulta pedidos con token de servicio, siempre con el del cliente).*
 
-Nada todavía formalizado en este documento — Marketplace es quien consume nuestra API (ver abajo). Si en el futuro Marketplace expone algo que nosotros necesitemos (por ejemplo, validación de sesión del lado de ellos), se agrega aquí.
+---
 
-## Qué consumen ellos de nosotros
+## 1. Qué consumimos de ellos (Webhook H-05)
 
-Marketplace consume los endpoints de M1 (`api-ventas.md`) y M2 (`api-postventas.md`) para: creación y consulta de pedidos, historial de compras del cliente, encuesta CSAT, y recibe un webhook de M1 con los cambios de estado de envío.
+M1 (`servicio-ventas`) envía a Marketplace el webhook de actualización de estado de envío únicamente para pedidos del canal `MARKETPLACE` (no aplica a `ANULADO`, `DESPACHO_ASIGNADO` ni órdenes de reemplazo F3):
 
-## Decisiones confirmadas
+| Evento recibido de Despacho (G2) | Cambio de estado en M1 | `publicStatus` enviado a G1 |
+|---|---|---|
+| `DESPACHO_EN_CAMINO` | `EN_PREPARACION → DESPACHADO` | `DESPACHADO` |
+| `DESPACHO_ENTREGADO` | `DESPACHADO → ENTREGADO` | `ENTREGADO` |
+| `DESPACHO_REPROGRAMADO` | Sin cambio de estado; actualiza fecha estimada | Estado actual (normalmente `DESPACHADO`) |
+
+- **Tipo de evento real (`eventType`):** **`ShipmentStatusUpdated`** (versión `1.0.0`; sustituye la denominación preliminar `pedidos.envio.estado_actualizado`).
+- **Payload:** `{ eventId, eventType, version, timestamp, emitter: "modulo-ventas", data: { orderId, publicStatus, trackingNumber, estimatedDeliveryDate } }`. Sin datos sensibles ni dirección; `trackingNumber` corresponde a `idDespacho` de G2 (puede ser `null`) y `estimatedDeliveryDate` va en formato `YYYY-MM-DD` o `null`.
+- **Autenticación del webhook (acuerdo `2026-11-22`):** M1 envía el token propio de Marketplace (`MARKETPLACE_WEBHOOK_TOKEN`) en la cabecera configurada (`MARKETPLACE_WEBHOOK_HEADER`, por defecto `Authorization` con prefijo `Bearer `). Si la variable estuviera vacía, M1 utiliza el token de servicio de `modulo-ventas` emitido por G7.
+- **Entrega, trazabilidad y reintentos:**
+  - Outbox transaccional en `ventas.notificacion_envio` (`EnvioNotificacionesScheduler` revisa cada **5 s**, hasta 50 por vuelta y máximo **10 intentos**).
+  - Mantiene el **mismo `eventId`** en todos los reintentos para que G1 deduplique de forma idempotente, y genera un **`X-Correlation-Id` nuevo por intento** (`g5-h05-<uuid>`).
+  - Manejo de respuesta: `2xx` marca enviado (`ACEPTADO`); `400`/`409`/`422` se marca `RECHAZADO` sin reintento; `5xx`/`401`/`403`/`404` o caída reintenta en la siguiente vuelta.
+
+---
+
+## 2. Qué consumen ellos de nosotros
+
+| Endpoint | Token / Permiso | Propósito y reglas acordadas |
+|---|---|---|
+| `POST /api/v1/pedidos` (`1.1`) | Servicio (`ventas:pedidos:crear`) | Crea pedido en `CREADO` con canal `MARKETPLACE`. Exige `Idempotency-Key` (UUID v4) y valida que el `canal` coincida con el `client_id` del token (`modulo-marketplace`). |
+| `GET /api/v1/pedidos/{id}` (`1.3`) | Cliente (`CLIENTE`) | Detalle del pedido y *polling* tras el checkout (otro cliente → `404`). Incluye `pago` (`estado`, `subtotal`, `descuentoCupon`, `costoEnvio`, `codigoCupon`), `envio.fechaEstimadaEntrega` (poblada desde `fechaProgramada` al crear el despacho y actualizada en `DESPACHO_ASIGNADO`/`DESPACHO_REPROGRAMADO`) e `historial`. |
+| `GET /api/v1/pedidos/me` (`1.4b`) | Cliente (`CLIENTE`) | "Mis pedidos" (H-03, H-06): filtros `estado`, `desde`, `hasta` (`YYYY-MM-DD`, hora de Lima; `400 RANGO_FECHAS_INVALIDO` si `desde > hasta`), paginación `page`/`pageSize` (máx. 50) y parámetro opcional **`incluirItems=true`** para incluir líneas de detalle. |
+| `POST /api/v1/pedidos/{id}/anulaciones` (`1.7`) | Servicio (`ventas:pedidos:anular`) | Anulación solicitada por el cliente desde Marketplace. |
+| `POST /api/v2/devoluciones` / `POST /api/v2/reclamos` | Servicio (`postventa:*:escribir`) o Cliente | Registro de devoluciones/cambios (solo pedidos `ENTREGADO`, máx. 1 devolución activa por pedido) y Libro de Reclamaciones. |
+| `POST /api/v2/csat` (`2.7`) | Cliente (`CLIENTE`) | Encuesta CSAT (H-04): escala `1` / `3` / `5`. Valida titularidad (`403`), estado `ENTREGADO` (`422 ORDER_NOT_DELIVERED`) y unicidad por pedido (`409 CSAT_ALREADY_SUBMITTED`). |
+| `GET /api/v2/devoluciones/me`, `GET /api/v2/reclamos/me` | Cliente (`CLIENTE`) | Historial de devoluciones y reclamos del cliente. |
+
+> **Pagos (homologación simulada):** Marketplace **no** invoca la pasarela ni `POST /api/v1/pagos/notificacion` (`1.2`). M1 orquesta el cobro contra `simulador-pasarela` inmediatamente tras crear el pedido: si aprueba pasa a `PAGADO`; si rechaza (`PASARELA_RECHAZAR_MONTOS=*`) M1 anula directo (`PAGO_NO_COMPLETADO`) y libera stock.
+
+---
+
+## 3. Decisiones confirmadas
 
 | # | Fecha | Qué se acordó | Dónde quedó documentado |
 |---|---|---|---|
-| H-02 | 2026-10-10 | `POST /api/v1/pedidos` exige cabecera `Idempotency-Key` (UUID v4). Mismo titular + misma clave + mismo payload devuelve el pedido ya creado; misma clave con payload distinto responde `409 IDEMPOTENCY_KEY_REUSED`; error de validación no persiste la clave. | `api-ventas.md` 1.1; `ESP-01`, reglas 11 y validaciones; `diagrama-fisico.md`/`diagrama-logico.md` (columna `pedido.idempotency_key`) |
-| H-03 | 2026-10-10 | Se adopta `GET /api/v1/pedidos/me` para que el cliente autenticado consulte su propio historial, identidad tomada del JWT (`sub`/`customerId`), sin `clienteId` en la URL. Paginación `page`/`pageSize` (default 1/10, máx. 50) y respuesta `{ items, total, page, pageSize }` — formato distinto al resto de la API, por acuerdo explícito con Marketplace. El endpoint existente `GET /api/v1/pedidos` (con `clienteId`) se mantiene para uso del Gestor en el backoffice. | `api-ventas.md` 1.4 y 1.4b; `ESP-02`, secciones 7.2b, 9 y 12 |
-| H-04 | 2026-10-10 | `POST /api/v2/csat`: Marketplace traduce su escala de 3 botones (Mal/Regular/Bien) a `puntuacion` `1`/`3`/`5` (`sentiment` NEGATIVE/NEUTRAL/POSITIVE queda solo de su lado). Validaciones: titularidad del `pedidoId` vs `sub` del JWT → `403 Forbidden`; pedido no `ENTREGADO` → `422 Unprocessable Entity` (`ORDER_NOT_DELIVERED`); ya calificado → `409 Conflict` (`CSAT_ALREADY_SUBMITTED`). Mientras consolidan su tabla de motivos estructurados, pueden incluir motivos concatenados dentro de `comentario` con el prefijo `"Motivos: [...] - "`. No requiere cambio de esquema de nuestro lado. | `api-postventas.md` 2.7; `ESP-11`, precondiciones; `catalogo-errores.md` |
-| H-05 | 2026-10-10 | M1 expone el webhook `pedidos.envio.estado_actualizado` (v1.0.0) hacia Marketplace, como intermediario de los eventos internos de Despacho (Módulo E). Marketplace deduplica por `eventId`. Payload no incluye datos sensibles, solo tracking y estado público. | `api-ventas.md` 1.10 |
-| — | 2026-10-10 | Homologación del pago simulado: M1 invoca al simulador de pasarela por su cuenta, inmediatamente tras crear el pedido con reserva/cupón confirmados. Marketplace no invoca el simulador ni el endpoint `1.2` (reservado a la pasarela) — solo crea el pedido y consulta su estado (1.3/1.4b) hasta ver `PAGADO`. Si el simulador rechaza, M1 anula directo (`PAGO_NO_COMPLETADO`) y repone stock, sin reembolso (la liberación del cupón ante Productos queda como gap pendiente, ver AGENTS.md sección 4). Formato de `orderId` confirmado como texto (`PED-YYYY-NNNNN`) en todos los contratos, incluido el webhook de H-05. | `api-ventas.md` 1.1, 1.2, 1.10; `F1-Ciclo de vida del pedido.md` CA-01b/CA-07b; `ESP-01` reglas 12 |
-| H-06 | 2026-11-02 | Filtro por fechas en `GET /api/v1/pedidos/me` (dependencia I-03 de Marketplace, historial de pedidos): `desde` y `hasta` opcionales, formato `YYYY-MM-DD`, inclusivos sobre la fecha de creación y contados en hora de Perú (`America/Lima`); combinables con `estado`, `page` y `pageSize`; respuesta sin cambios (`items`, `total`, `page`, `pageSize`); `400 RANGO_FECHAS_INVALIDO` si `desde` es posterior a `hasta`. El cliente se sigue identificando por el JWT. Marketplace valida el máximo de un año y vuelve a la primera página al cambiar filtros. Prueba conjunta con Fernando Saire (F-029). | `api-ventas.md` 1.4b |
+| H-02 | 2026-10-10 | `POST /api/v1/pedidos` exige `Idempotency-Key` (UUID v4): mismo titular + clave + payload devuelve `200`; payload distinto → `409 IDEMPOTENCY_KEY_REUSED`; error de validación no persiste la clave. | `api-ventas.md` 1.1; `ESP-01` |
+| H-03 | 2026-10-10 | `GET /api/v1/pedidos/me` con identidad del JWT (`sub`), paginación `page`/`pageSize` y respuesta `{ items, total, page, pageSize }`. | `api-ventas.md` 1.4b; `ESP-02` |
+| H-04 | 2026-10-10 | `POST /api/v2/csat` con escala `1`/`3`/`5` y validaciones `403`/`422`/`409`. | `api-postventas.md` 2.7; `ESP-11` |
+| H-05 | 2026-10-10 | Webhook saliente hacia Marketplace con deduplicación por `eventId`, sin datos sensibles y con `orderId` en formato `PED-YYYY-NNNNN`. | `api-ventas.md` 1.10 |
+| — | 2026-10-10 | Homologación del pago simulado orquestada por M1; Marketplace solo crea el pedido y consulta estado (`1.3`/`1.4b`). | `api-ventas.md` 1.1, 1.2; `F1` |
+| H-06 | 2026-11-02 | Filtros `desde`/`hasta` (`YYYY-MM-DD`, hora de Lima) en `GET /api/v1/pedidos/me`. | `api-ventas.md` 1.4b |
+| — | 2026-11-22 | Autenticación del webhook H-05 mediante token propio de Marketplace (`MARKETPLACE_WEBHOOK_TOKEN` / `MARKETPLACE_WEBHOOK_HEADER`). | Backend M1 (`MarketplaceWebhookClient`) |
+| — | 2026-12-03 | Prueba conjunta en producción de checkout aprobado y rechazado (`PED-2026-00111` y `PED-2026-00115`). | Evidencias en producción |
+| — | 2026-12-06/08 | Parámetro opcional `incluirItems=true` en `/pedidos/me` (PR #90) y desglose de `pago` en `1.3` (PR #91). | Backend M1 |
+| — | 2026-12-09 | `envio.fechaEstimadaEntrega` desde la creación del despacho (`fechaProgramada`, PR #93) y `X-Correlation-Id` por intento en H-05 (`g5-h05-<uuid>`, PR #88). | Backend M1 |
 
-## Pendiente de confirmar / resolver
+---
 
-- **H-05 — mecanismo de entrega:** el contrato del webhook ya está cerrado, pero el mecanismo técnico (reintentos, backoff, cola de salida) todavía no está diseñado. Queda a cargo de quien construya F1 (ver `AGENTS.md`, sección 4).
-- **Quién construye H-05:** no está asignado formalmente a nadie en la guía de implementación del backend — hay que confirmarlo con el equipo.
-- Confirmar con Marketplace si las solicitudes de postventa (F3 a F6) siempre les llegan a través de ellos, o si puede haber otro origen (ver `arquitectura/c4-nivel-1-contexto-ventas-postventa.md`, sección 5).
+## 4. Evidencias verificadas en producción
 
-## Historial
+| Escenario | Pedido / Evento | Resultado verificado |
+|---|---|---|
+| Checkout aprobado (03/12) | `PED-2026-00111` | `CREADO → PAGADO`, Gateway `201`, reserva y confirmación de stock. |
+| Checkout rechazado (03/12) | `PED-2026-00115` | `CREADO → ANULADO` (`PAGO_NO_COMPLETADO`) con regla de rechazo en pasarela. |
+| Webhook H-05 completo (04/12) | `PED-2026-00109` | Avisos `DESPACHADO` y `ENTREGADO` aceptados por G1 tras eventos reales de G2. |
+| Reintento e idempotencia H-05 | `eventId: 7912cb54…` | Reenvío con mismo `eventId`: G1 confirmó deduplicación (una sola fila). |
+| Fecha estimada en avisos (09/12) | `PED-2026-00134` | Avisos `DESPACHADO` con `estimatedDeliveryDate` actualizada (`2026-12-09` → `2026-12-10`). |
+| Pedido con Gateway protegido (09/12) | `PED-2026-00131` | Gateway `201` con `consumidor=servicio:modulo-marketplace` (usado en informe OWASP). |
+| Encuesta CSAT | `PED-2026-00129` | Registro correcto en M2 (`POST /api/v2/csat`). |
 
-- 2026-11-02: Jim (PO de Marketplace) pide el filtro por fechas de `/pedidos/me` (I-03). Se acuerda el contrato H-06 y se implementa en `servicio-ventas`.
-- 2026-10-10: Joseph envía el primer documento de confirmaciones (H-02 a H-05) a Jim. El repo de specs todavía no reflejaba estos acuerdos.
-- 2026-10-10: Se detecta el desfase (el repo no tenía H-02 a H-05), se resuelve con Michael la contradicción de H-03 (`/pedidos/me` vs `clienteId`, ya estaba en desarrollo con `clienteId`), y se actualizan los contratos y especificaciones correspondientes.
-- 2026-10-10: Jim envía una consulta aparte sobre homologación del pago simulado del checkout (ver `RESPUESTAS_G1_MARKETPLACE.md`). Se detecta que el repo nunca definió quién dispara el cobro simulado tras crear un pedido — vacío autocontenido en G5 (M1 + simulador), no dependía de ningún otro módulo del curso. Se cierra el diseño (M1 orquesta, Marketplace no toca pago) y se actualizan specs y arquitectura.
+---
+
+## 5. Pendientes menores de seguimiento
+
+- **V-017 (seguimiento entregado en QA):** pendiente coordinar sellado y eventos de entrega con G2 para los pedidos `PAGADO` de QA de Marketplace (`PED-2026-00116` / `PED-2026-00125`).
+- **Validación de distrito en checkout (lado G1):** para evitar rechazos `422 SIN_COBERTURA` al crear el despacho en G2.
+- Confirmar cierre de revisiones menores del lado de G1 (`#298`, `F-029`, `T-V01`, `C-001`/`C-002`).
+
+---
+
+## 6. Historial
+
+- **2026-12-11:** Actualización integral del acuerdo con la operación real en producción (Gateway autenticado, scopes de `modulo-marketplace`, `ShipmentStatusUpdated`, token propio de Marketplace en H-05, `X-Correlation-Id`, `incluirItems`, desglose de `pago`, `fechaEstimadaEntrega` y evidencias verificadas).
+- **2026-11-02:** Acuerdo H-06 (filtros `desde`/`hasta` en `/pedidos/me`).
+- **2026-10-10:** Acuerdos iniciales H-02 a H-05 y homologación del pago simulado.

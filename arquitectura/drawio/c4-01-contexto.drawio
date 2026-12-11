@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-11T12:52:00.000Z" agent="G5-Arquitectura" version="24.7.0" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-11T14:26:00.000Z" agent="G5-Arquitectura" version="24.7.0" type="device">
   <diagram id="c4-01-contexto" name="c4-01-contexto">
     <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="980" math="0" shadow="0">
       <root>
@@ -8,7 +8,7 @@
         <mxCell id="2" value="&lt;b&gt;Módulo D: Ventas y Postventa (G5) — C4 Nivel 1: Contexto del Sistema&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=22;fontColor=#0F172A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="40.0" y="10.0" width="1640.0" height="34.0" as="geometry" />
         </mxCell>
-        <mxCell id="3" value="Arquitectura Final Actualizada (Hito 6 · 2026-12-10) · Actores e integraciones reales" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=13;fontColor=#475569;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="3" value="Arquitectura Final Actualizada (Hito 6 · 2026-12-11) · Actores e integraciones reales" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=13;fontColor=#475569;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="40.0" y="44.0" width="1640.0" height="26.0" as="geometry" />
         </mxCell>
         <mxCell id="4" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#08427B;strokeColor=#052E56;strokeWidth=2;" vertex="1" parent="1">

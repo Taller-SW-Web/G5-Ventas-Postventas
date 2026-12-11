@@ -29,7 +29,7 @@ Archivo editable: [c4-03a-componentes-m1.drawio](drawio/c4-03a-componentes-m1.dr
 
 | Componente | Clases principales | Responsabilidad |
 |---|---|---|
-| **Procesos en segundo plano** | `OutboxPublicadorScheduler`, `EnvioNotificacionesScheduler`, `ReembolsoPendienteScheduler`, `SeguimientoProductos` | Publican eventos de `ventas.outbox_evento` a CloudAMQP/HTTP, entregan el webhook H-05 (`ShipmentStatusUpdated`) a G1 Marketplace con reintentos, reenvían solicitudes de reembolso pendientes a M2 y consultan operaciones asíncronas de stock en G6 (H5). |
+| **Procesos en segundo plano** | `EnvioEventosScheduler`, `EnvioNotificacionesScheduler`, `ReembolsoPendienteScheduler`, `SeguimientoProductos` | Envían eventos de `ventas.outbox_evento` hacia M2 por HTTP `POST /api/v2/eventos` (`EVENTOS_ASINCRONOS=false`; publicador RabbitMQ implementado en H5 y desactivado en prod), entregan el webhook H-05 (`ShipmentStatusUpdated`) a G1 Marketplace con reintentos, reenvían solicitudes de reembolso pendientes a M2 y consultan operaciones asíncronas de stock en G6 (H5). |
 | **Clientes externos y persistencia** | `TokenServicio`, `DespachoClient`, `ProductosClient`, `CuponesClient`, `PasarelaClient`, `PostventaClient`, `MarketplaceWebhookClient`, repositorios JPA | `TokenServicio` obtiene y cachea el JWT M2M de `modulo-ventas` vía Azure APIM de G7. Cada cliente encapsula el contrato HTTP de su sistema externo y los repositorios persisten exclusivamente en el esquema `ventas`. |
 
 ---
@@ -44,8 +44,8 @@ Archivo editable: [c4-03b-componentes-m2.drawio](drawio/c4-03b-componentes-m2.dr
 
 | Componente | Clases principales | Responsabilidad |
 |---|---|---|
-| **Controladores REST** | `DevolucionController`, `ReembolsoController`, `CsatController`, `ReclamoController`, `DashboardController`, `EventosInternosController` | Exponen los contratos `2.1` a `2.12` bajo `/api/v2/**` (devoluciones, evidencias, recepción física, reembolsos, CSAT, reclamos y métricas) más el receptor HTTP de respaldo `POST /api/v2/eventos`. |
-| **Consumidor AMQP y seguridad** | `EventosVentasListener`, `SecurityConfig`, `MetricasBasicAuthFilter`, `GlobalExceptionHandler` | Escucha las colas de CloudAMQP publicadas por M1, valida JWT RS256 (`aud` contiene `api-postventa`) y protege `/actuator/prometheus` con Basic Auth. |
+| **Controladores REST** | `DevolucionController`, `ReembolsoController`, `CsatController`, `ReclamoController`, `DashboardController`, `EventosInternosController` | Exponen los contratos `2.1` a `2.12` bajo `/api/v2/**` (devoluciones, evidencias, recepción física, reembolsos, CSAT, reclamos y métricas) más el receptor HTTP activo `POST /api/v2/eventos` para los eventos de M1. |
+| **Consumidor AMQP y seguridad** | `ConsumidorEventosPedido`, `SecurityConfig`, `MetricasBasicAuthFilter`, `GlobalExceptionHandler` | `ConsumidorEventosPedido` (RabbitMQ/CloudAMQP) está implementado en código (H5) pero desactivado en producción (`EVENTOS_ASINCRONOS=false`); `SecurityConfig` valida JWT RS256 (`aud` contiene `api-postventa`) y protege `/actuator/prometheus` con Basic Auth. |
 
 ### 2.2 Servicios de dominio
 

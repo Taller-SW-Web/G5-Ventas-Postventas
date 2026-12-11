@@ -1,6 +1,6 @@
 # Mapa de Comunicación entre Módulos (Integraciones Reales)
 
-Esta vista documenta el contrato real de integración entre el **Módulo D (Grupo 5)** y los otros seis módulos de la plataforma, reflejando exactamente lo que está implementado en el código de M1, M2 y Frontend al `2026-12-10`.
+Esta vista documenta el contrato real de integración entre el **Módulo D (Grupo 5)** y los otros seis módulos de la plataforma, reflejando exactamente lo que está implementado en el código de M1, M2 y Frontend al `2026-12-11`.
 
 ![Mapa de Comunicación entre Módulos — Grupo 5](diagramas/c4-05-comunicacion-modulos.svg)
 

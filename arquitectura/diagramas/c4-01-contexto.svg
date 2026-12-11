@@ -6,7 +6,7 @@
 </defs>
 <rect width="1720" height="980" fill="#FFFFFF"/>
 <text x="860.0" y="40" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#0F172A" text-anchor="middle">Módulo D: Ventas y Postventa (G5) — C4 Nivel 1: Contexto del Sistema</text>
-<text x="860.0" y="65" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" fill="#475569" text-anchor="middle">Arquitectura Final Actualizada (Hito 6 · 2026-12-10) · Actores e integraciones reales</text>
+<text x="860.0" y="65" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="14" fill="#475569" text-anchor="middle">Arquitectura Final Actualizada (Hito 6 · 2026-12-11) · Actores e integraciones reales</text>
 <circle cx="390.0" cy="124" r="22" fill="#08427B" stroke="#052E56" stroke-width="2"/>
 <rect x="260" y="148" width="260" height="102" rx="22" fill="#08427B" stroke="#052E56" stroke-width="2"/>
 <text x="390.0" y="174.0" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">Cliente</text>

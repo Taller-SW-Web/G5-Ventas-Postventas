@@ -216,7 +216,7 @@ def build_c4_context() -> None:
     c = SvgCanvas(
         1720, 980,
         "Módulo D: Ventas y Postventa (G5) — C4 Nivel 1: Contexto del Sistema",
-        "Arquitectura Final Actualizada (Hito 6 · 2026-12-10) · Actores e integraciones reales"
+        "Arquitectura Final Actualizada (Hito 6 · 2026-12-11) · Actores e integraciones reales"
     )
 
     # Franja 1: Personas (arriba)
@@ -274,19 +274,19 @@ def build_c4_context() -> None:
 # ==============================================================================
 def build_c4_containers() -> None:
     c = SvgCanvas(
-        1920, 1160,
+        1920, 1175,
         "Módulo D: Ventas y Postventa (G5) — C4 Nivel 2: Contenedores",
-        "Arquitectura real en producción (Hito 6 · 2026-12-10) · Sin módulos duplicados, enrutamiento ortogonal limpio"
+        "Arquitectura real en producción (Hito 6 · 2026-12-11) · G1/G4 vía Gateway, G3/G2/G6 directo, eventos M1→M2 por HTTP"
     )
 
     # Columna izquierda: Usuarios y Canales (cada sistema aparece UNA sola vez)
-    c.person(35, 130, 235, 125, "Gestor / Cliente", "Navegador web (ADMIN_VENTAS y CLIENTE)")
-    c.box(35, 395, 235, 120, "G1 Marketplace", "[Canal Web · Bidireccional]", "Crea/consulta pedidos, CSAT y recibe webhook H-05", PAL_EXT)
-    c.box(35, 550, 235, 120, "G3 Chatbot", "[Canal IA · S2S + JWT]", "Checkout, pago 1.2, anulación, /me y F3–F6", PAL_EXT)
-    c.box(35, 705, 235, 120, "G4 Retail POS", "[Canal Tienda · S2S]", "Ventas 1.1, CREDITO_CAMBIO, 1.4c y Pickup 1.15/1.16", PAL_EXT)
+    c.person(35, 128, 235, 125, "Gestor / Cliente", "Navegador web (ADMIN_VENTAS y CLIENTE)")
+    c.box(35, 290, 235, 115, "G4 Retail POS", "[Canal Tienda · Vía Gateway]", "Ventas 1.1, CREDITO_CAMBIO, 1.4c y Pickup 1.15/1.16", PAL_EXT)
+    c.box(35, 435, 235, 120, "G1 Marketplace", "[Canal Web · Vía Gateway]", "Crea/consulta pedidos, CSAT y recibe webhook H-05", PAL_EXT)
+    c.box(35, 605, 235, 125, "G3 Chatbot", "[Canal IA · Directo M1/M2]", "Checkout, pago 1.2, anulación, /me y F3–F6", PAL_EXT)
 
     # Limite del Sistema G5
-    c.boundary(360, 95, 1140, 975, "Sistema G5 — Ventas y Postventa", "Despliegue real en Vercel, Render, Supabase y CloudAMQP")
+    c.boundary(360, 95, 1140, 975, "Sistema G5 — Ventas y Postventa", "Despliegue real en Vercel, Render, Supabase y CloudAMQP (inactivo)")
 
     # Sub-bloque Vercel
     c.boundary(385, 128, 325, 125, "Vercel", "Frontend SPA", "#F5F3FF", "#A78BFA")
@@ -294,7 +294,7 @@ def build_c4_containers() -> None:
 
     # Sub-bloque Render (4 contenedores Docker)
     c.boundary(385, 275, 1090, 490, "Render (4 Contenedores Docker · Java 21 + Spring Boot)", "Auto-Deploy tras CI · Exponen /actuator/prometheus (Basic Auth)", "#EFF6FF", "#93C5FD")
-    c.box(785, 305, 260, 82, "API Gateway", "[g5-api-gateway]", "/api/v1, /api/v2, CORS, Correlation-Id y JWKS", PAL_COMP_ENTRY)
+    c.box(785, 305, 260, 82, "API Gateway", "[g5-api-gateway]", "FE, G1 y G4 · /api/v1, /api/v2, CORS y JWKS", PAL_COMP_ENTRY)
     c.box(415, 455, 340, 150, "M1 — Servicio Ventas", "[g5-servicio-ventas]", "F1 Pedidos, F2 Anulaciones, Pickup 1.15/1.16, CREDITO_CAMBIO, 1.4c, 1.17 evidencia-cupon y JWKS", PAL_SYSTEM)
     c.box(1075, 455, 340, 150, "M2 — Servicio Postventa", "[g5-ventas-postventas-backend]", "F3 Devoluciones/Cambios, F4 Reembolsos, F5 CSAT, F6 Reclamos, Dashboard y JWKS", PAL_SYSTEM)
     c.box(800, 625, 230, 122, "Simulador Pasarela", "[g5-simulador-pasarela]", "Cobros Marketplace (1.2) y extornos F4 (sin BD)", PAL_COMP_INT)
@@ -302,41 +302,48 @@ def build_c4_containers() -> None:
     # Sub-bloque Persistencia y Mensajeria
     c.boundary(385, 795, 1090, 215, "Persistencia Aislada (Supabase) y Mensajería (CloudAMQP)", "Database-per-Service estricto (RNF-07): sin esquemas compartidos ni JOINs cruzados", "#ECFDF5", "#6EE7B7")
     c.db(415, 845, 235, 148, "PostgreSQL · ventas", "[Supabase · Esquema M1]", "pedido, pago, anulacion, historial, outbox, notificacion_envio", PAL_DB)
-    c.box(785, 855, 260, 128, "RabbitMQ", "[CloudAMQP]", "Eventos M1 → M2 (con respaldo HTTP)", PAL_BROKER)
+    c.box(785, 855, 260, 128, "RabbitMQ (CloudAMQP)", "[Implementado H5 · No activado]", "EVENTOS_ASINCRONOS no config. (default false)", PAL_EXT_SIM, dashed=True)
     c.db(1075, 845, 180, 148, "PostgreSQL · postventa", "[Supabase · Esquema M2]", "devolucion, reembolso, reclamo, csat, evento_recibido", PAL_DB)
     c.db(1275, 845, 175, 148, "Storage Privado", "[Supabase Storage]", "Bucket evidencias F3 (URLs firmadas)", PAL_DB)
 
     # Columna derecha: Sistemas Externos Backend y Observabilidad (cada uno UNA sola vez)
     c.box(1610, 140, 275, 130, "G7 Seguridad (IAM)", "[Render + Azure APIM]", "Login/2FA/Refresh (FE), JWKS RS256 y tokens M2M vía APIM", PAL_EXT)
-    c.box(1610, 345, 275, 130, "G2 Despacho", "[Render · Bidireccional]", "POST /despachos, /cancelacion y Webhook 1.5 (7 eventos) a M1", PAL_EXT)
-    c.box(1610, 530, 275, 138, "G6 Productos y Ofertas", "[Azure APIM · Integrado]", "Stock/cupones HTTP H5 (M1), reintegros (M2) y 1.17 evidencia-cupon", PAL_EXT, dashed=False)
+    c.box(1610, 345, 275, 130, "G2 Despacho", "[Render · Directo a M1]", "POST /despachos, /cancelacion y Webhook 1.5 (7 eventos) a M1", PAL_EXT)
+    c.box(1610, 530, 275, 138, "G6 Productos y Ofertas", "[Azure APIM · Directo 1.17]", "Stock/cupones HTTP H5 (M1), reintegros (M2) y 1.17 directo a M1", PAL_EXT, dashed=False)
     c.box(1610, 725, 275, 120, "Grafana Cloud", "[Observabilidad Hito 6]", "Scrapea /actuator/prometheus (Basic Auth) de los 4 servicios", PAL_OBS)
 
-    # Conexiones ortogonales limpias
+    # Conexiones ortogonales limpias (cero cruces a la izquierda)
     c.line([(270, 198), (405, 198)], "HTTPS", (338, 184))
     c.line([(690, 198), (1610, 198)], "Login, 2FA/OTP y Refresh Token [HTTPS directo a G7]", (1150, 184))
     c.line([(545, 240), (545, 262), (915, 262), (915, 305)], "REST + JWT", (740, 252))
+
+    # G4 y G1 -> API Gateway (vía Gateway en producción)
+    c.line([(270, 335), (785, 335)], "G4 S2S (vía Gateway)", (520, 323))
+    c.line([(270, 462), (328, 462), (328, 368), (785, 368)], "G1 REST/JWT (vía Gateway)", (555, 356))
+    # Webhook saliente H-05 de M1 -> G1
+    c.line([(415, 522), (270, 522)], "Webhook H-05", (342, 508))
+
+    # G3 Chatbot -> M1 y M2 directo (por Cloudflare)
+    c.line([(270, 642), (328, 642), (328, 575), (415, 575)], "G3 directo", (342, 628))
+    c.line([(270, 695), (310, 695), (310, 1038), (1460, 1038), (1460, 575), (1415, 575)], "G3 Chatbot directo a M2 (F3–F6 con JWT cliente)", (915, 1026))
+
+    # API Gateway -> M1 y M2
     c.line([(855, 387), (855, 412), (585, 412), (585, 455)], "/api/v1/**", (695, 400))
     c.line([(975, 387), (975, 412), (1245, 412), (1245, 455)], "/api/v2/**", (1135, 400))
 
-    # Bus Izquierdo: Canales (G1, G3, G4) -> M1 y M2 directo (S2S)
-    c.line([(270, 455), (315, 455)], arrow_start=True, arrow_end=True)
-    c.line([(270, 610), (315, 610)], arrow_end=False)
-    c.line([(270, 765), (315, 765)], arrow_end=False)
-    c.line([(315, 455), (315, 1038)], arrow_end=False)
-    c.line([(315, 525), (415, 525)], "S2S + H-05", (362, 510), arrow_start=True, arrow_end=True)
-    c.line([(315, 1038), (1460, 1038), (1460, 575), (1415, 575)], "S2S / JWT cliente (G3 F3–F6 y G1 CSAT)", (915, 1026))
+    # M1 <-> M2 (Eventos por HTTP activo + Reembolso F4 + Reemplazo 1.11)
+    c.line([(755, 482), (1075, 482)], "POST /v2/eventos (HTTP activo)", (915, 470))
+    c.line([(755, 525), (1075, 525)], "POST /v2/reembolsos (F4)", (915, 513))
+    c.line([(1075, 568), (755, 568)], "1.3 / 1.11 Reemplazo (F3)", (915, 556))
 
-    # M1 <-> M2 y Pasarela
-    c.line([(755, 505), (1075, 505)], "POST /v2/reembolsos (F4)", (915, 492))
-    c.line([(1075, 550), (755, 550)], "1.3 / 1.11 Reemplazo (F3)", (915, 537))
+    # M1/M2 <-> Pasarela
     c.line([(725, 605), (725, 685), (800, 685)], "Cobro MKT (1.2)", (710, 645), arrow_start=True, arrow_end=True)
     c.line([(1105, 605), (1105, 685), (1030, 685)], "Extorno F4", (1120, 645))
 
-    # Persistencia y Mensajeria
+    # Persistencia y Mensajeria (RabbitMQ punteado = inactivo en prod)
     c.line([(532, 605), (532, 845)], "JDBC", (505, 725))
-    c.line([(685, 605), (685, 775), (855, 775), (855, 855)], "Outbox AMQP", (770, 764), dashed=True, kind="async")
-    c.line([(975, 855), (975, 775), (1145, 775), (1145, 605)], "Consume", (1060, 764), dashed=True, kind="async")
+    c.line([(685, 605), (685, 775), (855, 775), (855, 855)], "AMQP (inactivo)", (770, 764), dashed=True, kind="async")
+    c.line([(975, 855), (975, 775), (1145, 775), (1145, 605)], "AMQP (inactivo)", (1060, 764), dashed=True, kind="async")
     c.line([(1195, 605), (1195, 845)], "JDBC", (1222, 725))
     c.line([(1362, 605), (1362, 845)], "Evidencias", (1395, 725))
 
@@ -358,10 +365,11 @@ def build_c4_containers() -> None:
         (PAL_SYSTEM, "Microservicio G5 (M1 / M2)", False),
         (PAL_COMP_ENTRY, "Gateway / Frontend / Pasarela", False),
         (PAL_DB, "Persistencia (Supabase)", False),
-        (PAL_BROKER, "Mensajería (CloudAMQP)", False),
+        (PAL_EXT_SIM, "RabbitMQ (H5, inactivo)", True),
         (PAL_EXT, "Módulo Externo Integrado", False),
         (PAL_OBS, "Observabilidad (H6)", False),
     ])
+    c.text(960, 1154, "Nota: EVENTOS_ASINCRONOS no está configurada en Render (por defecto false: M1 → M2 por HTTP). G1 y G4 entran por API Gateway; G3, G2 y G6 (1.17) llaman directo a M1/M2.", 11.5, "#64748B")
     c.save("c4-02-contenedores.svg")
 
 
@@ -396,7 +404,7 @@ def build_c4_comp_m1() -> None:
     c.lane(40, 565, 1640, 190, "CAPA 3 · Integraciones Externas, Outbox y Recuperación Asíncrona", "#FFFBEB", "#FCD34D")
     c.box(70, 610, 255, 125, "Productos + CuponesClient", "[HTTP H5 + SeguimientoProductos]", "Reservas/consumos/cupones y polling durable con backoff (APIM G6)", PAL_COMP_INT)
     c.box(350, 610, 235, 125, "DespachoClient", "[HTTP · G2]", "POST /despachos y /cancelacion (Idempotency-Key determinística)", PAL_COMP_INT)
-    c.box(610, 610, 245, 125, "PostventaClient + RabbitMQ", "[HTTP + CloudAMQP]", "Outbox de eventos a M2 (RabbitMQ) y POST /api/v2/reembolsos", PAL_BROKER)
+    c.box(610, 610, 245, 125, "PostventaClient + Outbox", "[HTTP activo · AMQP inactivo]", "POST /api/v2/eventos (HTTP) y /reembolsos; RabbitMQ (H5) apagado", PAL_COMP_INT)
     c.box(880, 610, 245, 125, "MarketplaceClient + Notificador", "[Webhook H-05]", "EnvioNotificacionesScheduler + token propio de G1 o G7 + Correlation-Id", PAL_COMP_INT)
     c.box(1150, 610, 225, 125, "PasarelaClient", "[HTTP · Simulador]", "Solicita cobros para pedidos MARKETPLACE", PAL_COMP_INT)
     c.box(1400, 610, 250, 125, "TokenServicio", "[OAuth2 · Azure APIM G7]", "Caché thread-safe client_credentials con Ocp-Apim-Subscription-Key", PAL_COMP_INT)
@@ -428,12 +436,12 @@ def build_c4_comp_m2() -> None:
     )
 
     # Capa 1: Entrada y Seguridad
-    c.lane(40, 95, 1640, 185, "CAPA 1 · Adaptadores de Entrada (REST + Consumidor RabbitMQ) y Seguridad", "#F1F5F9", "#94A3B8")
+    c.lane(40, 95, 1640, 185, "CAPA 1 · Adaptadores de Entrada (REST · HTTP POST /eventos; RabbitMQ H5 apagado) y Seguridad", "#F1F5F9", "#94A3B8")
     c.box(70, 140, 260, 120, "DevolucionController", "[REST /api/v2/devoluciones]", "2.1 upload evidencia, 2.2 registrar, 2.3/2.4/2.4b, 2.5 resolución, 2.5b recepción", PAL_COMP_ENTRY)
     c.box(355, 140, 240, 120, "ReembolsoController", "[REST /api/v2/reembolsos]", "2.6 procesar (X-Idempotency-Key), 2.6b listar, 2.6c detalle", PAL_COMP_ENTRY)
     c.box(620, 140, 250, 120, "Reclamo + Calificacion", "[REST /reclamos y /csat]", "2.7 CSAT (1/3/5), 2.8–2.10b reclamos, 2.11 respuesta del Gestor", PAL_COMP_ENTRY)
     c.box(895, 140, 230, 120, "DashboardController", "[REST /api/v2/dashboard]", "2.12 métricas agregadas (devoluciones, reembolsos, CSAT, SLA)", PAL_COMP_ENTRY)
-    c.box(1150, 140, 240, 120, "EventosController + Rabbit", "[POST /eventos + CloudAMQP]", "2.13 Recibe pedido.pagado, anulado, entregado (con reemplazo y cambioTienda)", PAL_BROKER)
+    c.box(1150, 140, 240, 120, "EventosController (+ Rabbit H5)", "[POST /eventos HTTP · AMQP off]", "2.13 Recibe pedido.pagado, anulado, entregado por HTTP (RabbitMQ inactivo)", PAL_COMP_ENTRY)
     c.box(1415, 140, 235, 120, "SecurityConfig + Filtros", "[JWT JWKS + Basic Auth]", "ValidadorToken (api-postventa), MetricasBasicAuthFilter", PAL_OBS)
 
     # Capa 2: Servicios de Dominio
@@ -474,7 +482,7 @@ def build_c4_deployment() -> None:
     c = SvgCanvas(
         1780, 1060,
         "Módulo D: Ventas y Postventa (G5) — Diagrama de Despliegue Final (Hito 6)",
-        "Infraestructura real en producción (2026-12-10): Vercel, Render, Supabase, CloudAMQP, Grafana Cloud y Azure APIM"
+        "Infraestructura real en producción (2026-12-11): Vercel, Render, Supabase, CloudAMQP, Grafana Cloud y Azure APIM"
     )
 
     # Nodo 1: Vercel
@@ -485,14 +493,14 @@ def build_c4_deployment() -> None:
     c.boundary(450, 100, 840, 440, "Render (Plan Free · 4 Contenedores Docker)", "Auto-Deploy: After CI Checks Pass · Cold start ~40–120 s tras 15 min inactivo", "#EFF6FF", "#60A5FA")
     c.box(480, 165, 360, 145, "g5-api-gateway.onrender.com", "[Docker · Spring Cloud Gateway]", "SEGURIDAD_HABILITADA=true (desde 09/12)\nCORS, Correlation-Id, /actuator/prometheus", PAL_COMP_ENTRY)
     c.box(900, 165, 360, 145, "g5-servicio-ventas.onrender.com", "[Docker · M1 Ventas · Java 21]", "SEGURIDAD_HABILITADA=true\nPASARELA_SIMULADA=false · POSTVENTA_SIMULADO=false\nINTEGRACION_SIMULADA=false (G6) · CUPONES_SIMULADO=false", PAL_SYSTEM)
-    c.box(480, 360, 360, 145, "g5-ventas-postventas-backend.onrender.com", "[Docker · M2 Postventa · Java 21]", "SEGURIDAD_HABILITADA=true\nEVIDENCIAS_ALMACEN=supabase\nSECURITY_APIM_KEY (Azure APIM G7)", PAL_SYSTEM)
+    c.box(480, 360, 360, 145, "g5-ventas-postventas-backend.onrender.com", "[Docker · M2 Postventa · Java 21]", "SEGURIDAD_HABILITADA=true · INTEGRACION_SIMULADA=false (11/12)\nEVIDENCIAS_ALMACEN=supabase\nSECURITY_APIM_KEY (Azure APIM G7)", PAL_SYSTEM)
     c.box(900, 360, 360, 145, "g5-simulador-pasarela.onrender.com", "[Docker · Simulador · Java 21]", "Cobros Marketplace y extornos F4\nRegla PASARELA_RECHAZAR_MONTOS\n/actuator/prometheus (Basic Auth)", PAL_COMP_INT)
 
     # Nodo 3: Supabase + CloudAMQP
     c.boundary(450, 595, 840, 260, "Capa de Datos y Mensajería Administrada", "Conexiones TLS cifradas desde Render", "#ECFDF5", "#34D399")
     c.db(480, 650, 240, 175, "Supabase PostgreSQL", "[Esquema ventas]", "Exclusivo de M1\nJDBC sobre TLS (SSL)", PAL_DB)
     c.db(750, 650, 240, 175, "Supabase PostgreSQL", "[Esquema postventa]", "Exclusivo de M2\n+ Bucket privado evidencias", PAL_DB)
-    c.box(1020, 665, 240, 150, "CloudAMQP (RabbitMQ)", "[TLS / AMQPS]", "Eventos M1 → M2 (outbox)\nConfirmación de publicación y DLQ", PAL_BROKER)
+    c.box(1020, 665, 240, 150, "CloudAMQP (RabbitMQ)", "[Implementado H5 · Inactivo]", "EVENTOS_ASINCRONOS no config. (default false)\nEventos M1 → M2 salen por HTTP", PAL_EXT_SIM, dashed=True)
 
     # Nodo 4: Observabilidad (abajo izquierda)
     c.boundary(40, 595, 350, 260, "Grafana Cloud (Hito 6)", "Monitoreo y métricas en producción", "#F5F3FF", "#8B5CF6")
@@ -503,7 +511,7 @@ def build_c4_deployment() -> None:
     c.box(1390, 160, 320, 115, "G7 Seguridad (Render + Azure APIM)", "[g7-seguridad-apim.azure-api.net]", "Tokens M2M vía APIM (30 req/min)\nJWKS y Login/MFA en g7-auth-service", PAL_EXT)
     c.box(1390, 300, 320, 105, "G2 Despacho (Render)", "[taller-api-gateway.onrender.com]", "Despachos/cancelaciones y webhook 1.5", PAL_EXT)
     c.box(1390, 430, 320, 105, "G6 Productos (Azure APIM)", "[apim-g6-productos-chile.azure-api.net]", "HTTP H5 integrado en vivo + evidencia-cupon (1.17)", PAL_EXT, dashed=False)
-    c.box(1390, 560, 320, 110, "Canales: G1, G3 y G4", "[Vercel / Railway / Render]", "Consumen M1/M2 directos (S2S)\nG1 recibe webhook H-05", PAL_EXT)
+    c.box(1390, 560, 320, 110, "Canales: G1, G3 y G4", "[Vercel / Railway / Render]", "G1 y G4 entran por API Gateway\nG3 llama directo a M1/M2 · G1 recibe H-05", PAL_EXT)
     c.box(1390, 695, 320, 125, "GitHub Actions (CI/CD)", "[Tests + Docker + Smoke + SemVer]", "Compila, valida OpenAPI/ArchUnit,\nverifica /actuator/health y 401 en vivo", PAL_COMP_INT)
 
     # Conexiones limpias
@@ -517,7 +525,7 @@ def build_c4_deployment() -> None:
     # Render -> Supabase / CloudAMQP
     c.line([(600, 540), (600, 650)], "JDBC TLS", (555, 570))
     c.line([(870, 540), (870, 650)], "JDBC + Storage", (870, 570))
-    c.line([(1140, 540), (1140, 665)], "AMQPS", (1178, 570), dashed=True, kind="async")
+    c.line([(1140, 540), (1140, 665)], "AMQP (inactivo)", (1182, 570), dashed=True, kind="async")
 
     # Grafana -> Render
     c.line([(215, 595), (215, 435), (450, 435)], "Scrape /prometheus\n(Basic Auth)", (215, 495), dashed=True, kind="obs")
@@ -529,11 +537,11 @@ def build_c4_deployment() -> None:
         (PAL_CONTAINER, "Frontend (Vercel)", False),
         (PAL_SYSTEM, "Core M1/M2 (Render)", False),
         (PAL_DB, "Supabase (BD/Storage)", False),
-        (PAL_BROKER, "CloudAMQP (RabbitMQ)", False),
+        (PAL_EXT_SIM, "CloudAMQP (H5, inactivo)", True),
         (PAL_OBS, "Grafana Cloud (H6)", False),
         (PAL_EXT, "Servicios Externos", False),
     ])
-    c.text(890, 995, "Nota: Los canales S2S (G1, G3, G4) y Despacho (G2) invocan M1/M2 directamente en Render para evitar el desafío Cloudflare del Gateway gratuito.", 12, "#64748B")
+    c.text(890, 995, "Nota: G1 y G4 entran por API Gateway; G3 (Chatbot), G2 (Despacho) y G6 (evidencia de cupón) invocan M1/M2 directamente. Eventos M1 → M2 salen por HTTP.", 12, "#64748B")
     c.save("c4-04-despliegue-h6.svg")
 
 
@@ -544,7 +552,7 @@ def build_c4_integrations() -> None:
     c = SvgCanvas(
         1820, 1040,
         "Módulo D: Ventas y Postventa (G5) — Mapa Real de Comunicación con los 6 Módulos",
-        "Entradas (izquierda) y salidas (derecha) según el código y las pruebas reales al 2026-12-10"
+        "Entradas (izquierda) y salidas (derecha) según el código y las pruebas reales al 2026-12-11"
     )
 
     # Columna izquierda: Quienes consumen a G5
@@ -563,7 +571,7 @@ def build_c4_integrations() -> None:
     c.boundary(670, 175, 480, 690, "Módulo D — Ventas y Postventa (G5)", "Validación JWT RS256 (JWKS) + Scopes + Roles", "#EFF6FF", "#3B82F6")
     c.box(710, 240, 400, 240, "M1 — Servicio Ventas", "[g5-servicio-ventas · /api/v1/**]", "Dueño del pedido, máquina de estados, anulaciones F2, Pickup, CREDITO_CAMBIO, órdenes de reemplazo F3 y evidencia de cupón.", PAL_SYSTEM)
     c.box(710, 560, 400, 230, "M2 — Servicio Postventa", "[g5-ventas-postventas-backend · /api/v2/**]", "Devoluciones/cambios F3, evidencias en Supabase Storage, reembolsos idempotentes F4, CSAT F5, Reclamos F6 y Dashboard.", PAL_SYSTEM)
-    c.line([(830, 480), (830, 560)], "AMQP + Reembolsos", (780, 520), kind="async", dashed=True)
+    c.line([(830, 480), (830, 560)], "Eventos HTTP + Reembolsos", (765, 520))
     c.line([(990, 560), (990, 480)], "1.3 + 1.11 Reemplazo", (1040, 520))
 
     # Columna derecha: Lo que consume G5

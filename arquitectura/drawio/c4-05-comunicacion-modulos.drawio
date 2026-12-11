@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-11T12:52:00.000Z" agent="G5-Arquitectura" version="24.7.0" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-11T14:26:00.000Z" agent="G5-Arquitectura" version="24.7.0" type="device">
   <diagram id="c4-05-comunicacion-modulos" name="c4-05-comunicacion-modulos">
     <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1820" pageHeight="1040" math="0" shadow="0">
       <root>
@@ -8,7 +8,7 @@
         <mxCell id="2" value="&lt;b&gt;Módulo D: Ventas y Postventa (G5) — Mapa Real de Comunicación con los 6 Módulos&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=22;fontColor=#0F172A;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="40.0" y="10.0" width="1740.0" height="34.0" as="geometry" />
         </mxCell>
-        <mxCell id="3" value="Entradas (izquierda) y salidas (derecha) según el código y las pruebas reales al 2026-12-10" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=13;fontColor=#475569;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="3" value="Entradas (izquierda) y salidas (derecha) según el código y las pruebas reales al 2026-12-11" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Segoe UI;fontSize=13;fontColor=#475569;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry x="40.0" y="44.0" width="1740.0" height="26.0" as="geometry" />
         </mxCell>
         <mxCell id="4" value="&lt;b style=&quot;font-size:12px;color:#334155;&quot;&gt;ENTRAN A G5 (Módulos que consumen M1 y/o M2)&lt;/b&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;fontFamily=Segoe UI;" vertex="1" parent="1">
@@ -38,14 +38,14 @@
         <mxCell id="12" value="&lt;b style=&quot;font-size:13px;&quot;&gt;M2 — Servicio Postventa&lt;/b&gt;&lt;br/&gt;&lt;i style=&quot;font-size:10.5px;color:#E2E8F0;&quot;&gt;[g5-ventas-postventas-backend · /api/v2/**]&lt;/i&gt;&lt;br/&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Devoluciones/cambios F3, evidencias en Supabase Storage, reembolsos idempotentes F4, CSAT F5, Reclamos F6 y Dashboard.&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;verticalAlign=middle;align=center;spacing=6;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#FFFFFF;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
           <mxGeometry x="710.0" y="560.0" width="400.0" height="230.0" as="geometry" />
         </mxCell>
-        <mxCell id="13" value="" style="endArrow=classic;startArrow=none;html=1;rounded=1;jumpStyle=arc;jumpSize=7;strokeColor=#B45309;strokeWidth=2;dashed=1;dashPattern=7 4;" edge="1" parent="1">
+        <mxCell id="13" value="" style="endArrow=classic;startArrow=none;html=1;rounded=1;jumpStyle=arc;jumpSize=7;strokeColor=#475569;strokeWidth=2;" edge="1" parent="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
             <mxPoint x="830.0" y="480.0" as="sourcePoint" />
             <mxPoint x="830.0" y="560.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="14" value="AMQP + Reembolsos" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#B45309;fontColor=#1E293B;fontSize=11;fontFamily=Segoe UI;" vertex="1" parent="1">
-          <mxGeometry x="713.2" y="508.5" width="133.6" height="23.0" as="geometry" />
+        <mxCell id="14" value="Eventos HTTP + Reembolsos" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#475569;fontColor=#1E293B;fontSize=11;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="671.0" y="508.5" width="188.0" height="23.0" as="geometry" />
         </mxCell>
         <mxCell id="15" value="" style="endArrow=classic;startArrow=none;html=1;rounded=1;jumpStyle=arc;jumpSize=7;strokeColor=#475569;strokeWidth=2;" edge="1" parent="1">
           <mxGeometry width="50" height="50" relative="1" as="geometry">
