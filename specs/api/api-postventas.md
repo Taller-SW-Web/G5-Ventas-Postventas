@@ -875,7 +875,3 @@
     -   **`200 OK`**: `{ "idEvento": "...", "repetido": false }` si es la primera vez que se procesa; `repetido: true` si ya se había procesado antes (se guarda en `postventa.evento_recibido` y no se procesa dos veces) — en ambos casos M1 deja de reintentar.
     -   **`400 Bad Request`**: `tipo` desconocido o estructura inválida.
     -   **`401 Unauthorized`**: Credencial distinta a la de M1.
-
-## Cobertura de la validación bilateral con Retail (10/12/2026)
-
-El cierre acordado de G5–G4 comprende ventas, consultas, permisos, pickup y registro del cambio en mostrador. `CAMB-2026-000002` creó `PED-2026-00157` (`201`, entregado, pago confirmado). La solicitud de reserva tiene ID real sin confirmación de G6 y el reintegro fue simulado en Postventa: no se presentan como confirmación/consumo o reintegro reales. Es una delimitación de la evidencia de esta entrega, no una eliminación de endpoints, campos o responsabilidades. Los casos, correlaciones y la incidencia corregida por PR #96 se detallan en el [acuerdo G4](../../integraciones/ACUERDO_G4_RETAIL.md).
