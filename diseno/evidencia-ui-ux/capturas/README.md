@@ -22,3 +22,4 @@ Guardar aquí las imágenes en PNG con estos nombres, que son los que usa `../EV
 - [x] `devoluciones-antes.png` / `devoluciones-despues.png`
 - [x] `ingresar-despues.png`, `mis-pedidos-despues.png`, `no-encontrado-despues.png`, `acceso-denegado-despues.png` (no hay "antes": sin wireframe en el Hito 1)
 - [x] `lighthouse-<pantalla>.png` (producción, antes de corregir) y `lighthouse-despues-<pantalla>.png` (local, después) para pedidos, detalle-pedido, anulaciones, devoluciones, ingresar, mis-pedidos, acceso-denegado y no-encontrado (B.6)
+- [x] `lighthouse-prod-<pantalla>.png` para las mismas 8 pantallas (después de corregirla, en la app publicada, B.6)

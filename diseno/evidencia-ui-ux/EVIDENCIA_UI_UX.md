@@ -259,16 +259,16 @@ No hay "antes" en Figma: estas pantallas no tenían wireframe en el Hito 1.
 ### B.6 Medición — Lighthouse (Accesibilidad), de 96 a 100
 Medido el 2026-12-12 con Lighthouse 12, categoría Accesibilidad, preset *Desktop*. El "antes" es la app desplegada, con la sesión iniciada. El "después" es la rama con la corrección, compilada y servida en local contra la API de producción, con la misma sesión y los mismos datos.
 
-| Pantalla | Ruta | Antes (producción) | Fallas que reportaba | Después (local) |
-|---|---|---|---|---|
-| Pedidos | `/admin/pedidos` | 94 ([ver](capturas/lighthouse-pedidos.png)) | Contraste del selector de fechas, orden de encabezados | **100** ([ver](capturas/lighthouse-despues-pedidos.png)) |
-| Detalle del pedido | `/admin/pedidos/{id}` | 94 ([ver](capturas/lighthouse-detalle-pedido.png)) | Contraste de "Iniciar anulación", orden de encabezados | **100** ([ver](capturas/lighthouse-despues-detalle-pedido.png)) |
-| Anulaciones | `/admin/anulaciones` | 94 ([ver](capturas/lighthouse-anulaciones.png)) | Contraste de "Iniciar anulación", orden de encabezados | **100** ([ver](capturas/lighthouse-despues-anulaciones.png)) |
-| Devoluciones y cambios | `/admin/postventa/devoluciones` | 98 ([ver](capturas/lighthouse-devoluciones.png)) | Orden de encabezados | **100** ([ver](capturas/lighthouse-despues-devoluciones.png)) |
-| Ingreso | `/ingresar` | 98 ([ver](capturas/lighthouse-ingresar.png)) | Sin elemento `<main>` | **100** ([ver](capturas/lighthouse-despues-ingresar.png)) |
-| Mis pedidos | `/mis-pedidos` | 96 ([ver](capturas/lighthouse-mis-pedidos.png)) | Sin elemento `<main>` | **100** ([ver](capturas/lighthouse-despues-mis-pedidos.png)) |
-| Acceso denegado | `/acceso-denegado` | 96 ([ver](capturas/lighthouse-acceso-denegado.png)) | Sin elemento `<main>` | **100** ([ver](capturas/lighthouse-despues-acceso-denegado.png)) |
-| Página no encontrada | `/admin/<ruta inexistente>` | 100 ([ver](capturas/lighthouse-no-encontrado.png)) | — | **100** ([ver](capturas/lighthouse-despues-no-encontrado.png)) |
+| Pantalla | Ruta | Antes (producción) | Fallas que reportaba | Después (local) | Después (producción) |
+|---|---|---|---|---|---|
+| Pedidos | `/admin/pedidos` | 94 ([ver](capturas/lighthouse-pedidos.png)) | Contraste del selector de fechas, orden de encabezados | **100** ([ver](capturas/lighthouse-despues-pedidos.png)) | **100** ([ver](capturas/lighthouse-prod-pedidos.png)) |
+| Detalle del pedido | `/admin/pedidos/{id}` | 94 ([ver](capturas/lighthouse-detalle-pedido.png)) | Contraste de "Iniciar anulación", orden de encabezados | **100** ([ver](capturas/lighthouse-despues-detalle-pedido.png)) | **100** ([ver](capturas/lighthouse-prod-detalle-pedido.png)) |
+| Anulaciones | `/admin/anulaciones` | 94 ([ver](capturas/lighthouse-anulaciones.png)) | Contraste de "Iniciar anulación", orden de encabezados | **100** ([ver](capturas/lighthouse-despues-anulaciones.png)) | **100** ([ver](capturas/lighthouse-prod-anulaciones.png)) |
+| Devoluciones y cambios | `/admin/postventa/devoluciones` | 98 ([ver](capturas/lighthouse-devoluciones.png)) | Orden de encabezados | **100** ([ver](capturas/lighthouse-despues-devoluciones.png)) | **100** ([ver](capturas/lighthouse-prod-devoluciones.png)) |
+| Ingreso | `/ingresar` | 98 ([ver](capturas/lighthouse-ingresar.png)) | Sin elemento `<main>` | **100** ([ver](capturas/lighthouse-despues-ingresar.png)) | **100** ([ver](capturas/lighthouse-prod-ingresar.png)) |
+| Mis pedidos | `/mis-pedidos` | 96 ([ver](capturas/lighthouse-mis-pedidos.png)) | Sin elemento `<main>` | **100** ([ver](capturas/lighthouse-despues-mis-pedidos.png)) | **100** ([ver](capturas/lighthouse-prod-mis-pedidos.png)) |
+| Acceso denegado | `/acceso-denegado` | 96 ([ver](capturas/lighthouse-acceso-denegado.png)) | Sin elemento `<main>` | **100** ([ver](capturas/lighthouse-despues-acceso-denegado.png)) | **100** ([ver](capturas/lighthouse-prod-acceso-denegado.png)) |
+| Página no encontrada | `/admin/<ruta inexistente>` | 100 ([ver](capturas/lighthouse-no-encontrado.png)) | — | **100** ([ver](capturas/lighthouse-despues-no-encontrado.png)) | **100** ([ver](capturas/lighthouse-prod-no-encontrado.png)) |
 
 **Promedio de Ventas y cliente: de 96 a 100.**
 
@@ -278,4 +278,4 @@ Medido el 2026-12-12 con Lighthouse 12, categoría Accesibilidad, preset *Deskto
   - El placeholder de los campos de Mantine usa el gris secundario `#6E695D`: el del selector de fechas daba 1.8:1.
   - Ingreso, Mis pedidos y Acceso denegado quedan dentro de `<main>`.
   - Mis pedidos ya no muestra el identificador interno del usuario en el subtítulo, y el botón de Acceso denegado dice "Ir a iniciar sesión" en vez de "Ingresar con mi token" (H2, *relación con el mundo real*).
-- **Implementado en:** rama `Fabrizio-accesibilidad-ventas` del frontend (commits `17c15a3` y `77faa43`). Las capturas "después" de B.1 a B.5 son de la app publicada antes de esta corrección; el cambio visual se limita al tono del texto de los botones con borde y del placeholder. Lighthouse solo revisa lo que se puede detectar de forma automática: el orden del foco con teclado y el uso con lector de pantalla se revisan a mano.
+- **Implementado en:** [Taller-SW-Web/G5-Ventas-Postventas-Frontend#35](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/pull/35), mezclado y desplegado en Vercel el 2026-12-12. Ese mismo día se repitió la medición sobre la app publicada, con la sesión iniciada: las ocho pantallas dan 100, igual que en local. Las capturas "después" de B.1 a B.5 son de la app publicada antes de esta corrección; el cambio visual se limita al tono del texto de los botones con borde y del placeholder. Lighthouse solo revisa lo que se puede detectar de forma automática: el orden del foco con teclado y el uso con lector de pantalla se revisan a mano.
