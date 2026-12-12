@@ -1,5 +1,5 @@
 # Evidencia de interfaz y experiencia de usuario mejorada
-Punto 6 de la entrega final. Última actualización: **2026-12-09**.
+Punto 6 de la entrega final. Última actualización: **2026-12-12**.
 
 | Parte | Responsable | Pantallas |
 |---|---|---|
@@ -178,10 +178,104 @@ Medido el 2026-12-09 con Lighthouse en modo *Desktop*, con sesión de Gestor ini
 ---
 
 ## B. Ventas (M1) y cliente — Johan
-Usar la misma plantilla. Sugerencias de mejoras a documentar:
-- **B.1 Pedidos:** tarjetas de resumen que filtran la tabla con un clic ([propuesta 02](../mockups/propuestas-ux-ui/propuesta-02-kpi-filtros-pedidos.md)) y panel de detalle rápido con atajos a "Ver pedido" y "Anular". Wireframe "antes": W02 en el mismo archivo de Figma (`node-id=2-28`).
-- **B.2 Ingreso:** pantalla rediseñada con verificación OTP para cuentas de administrador y renovación de sesión sin volver a ingresar (commits `c4e09fc`, `b29ad0f` y `69c1777`, de Luis).
-- **B.3 Mis pedidos (cliente):** listado propio con control por rol (`f489b66`, `dbe5f29`).
-- **B.4 Detalle del pedido, Anulaciones y Devoluciones:** wireframes W03 (`node-id=3-23`), W04 (`node-id=31-6`) y W05 (`node-id=48-210`).
-- **B.5 Pantallas comunes:** cargando, vacío y error con botón "Reintentar" (`EstadoCarga`), acceso denegado y página no encontrada.
-- **B.6 Medición:** tabla de Lighthouse igual a la de A.7.
+Parte de Johan, documentada con ayuda de Fabrizio el 2026-12-12. Igual que en la parte A, "antes" es el wireframe del Hito 1 en Figma y "después" es la app desplegada en Vercel con datos reales, capturada el 2026-12-12 a 1440 × 900. En las capturas se tapan el documento, el correo, el teléfono y el identificador del usuario.
+
+### B.1 Pedidos — tarjetas que filtran y detalle rápido con la regla de anulación
+| Antes (wireframe W02) | Después |
+|---|---|
+| ![](capturas/pedidos-antes.png) | ![](capturas/pedidos-despues.png) |
+
+![Panel de detalle rápido con el aviso de anulación no disponible](capturas/pedidos-panel-despues.png)
+
+- **Problema:** en el wireframe, las cinco tarjetas de resumen (Total, Pendientes, Pagados, Despachados, Entregados) solo mostraban cifras: no se podían usar para filtrar, faltaban los estados "Creado", "En preparación" y "Anulado", y "Pendientes" no correspondía a ningún estado oficial. El panel de detalle rápido siempre ofrecía "Iniciar anulación", aunque el pedido ya no se pudiera anular.
+- **Mejora** ([propuesta 02](../mockups/propuestas-ux-ui/propuesta-02-kpi-filtros-pedidos.md)):
+  - Siete tarjetas, una por cada estado oficial del pedido más el total.
+  - Al hacer clic en una tarjeta se filtra la tabla por ese estado, y la tarjeta activa queda marcada (`aria-pressed`).
+  - El buscador acepta código, cliente o documento.
+  - Al seleccionar una fila, el panel de detalle rápido muestra el resumen y el botón "Ver detalle completo". Si el pedido ya salió a reparto o se entregó, el panel no ofrece anular y explica por qué: "Anulación no disponible… continúa por postventa".
+- **Heurística de Nielsen:** H1, *visibilidad del estado del sistema*, porque cada estado tiene su cifra y su filtro a la vista. H5, *prevención de errores*, porque la acción de anular solo aparece cuando la regla de F2 la permite.
+- **Implementado en:** [`27aa115`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/27aa115) (bandeja con filtros y tarjetas, mockup 02), [`8e7325a`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/8e7325a) (panel de detalle rápido) y [`c7e4d18`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/c7e4d18) (tarjetas alineadas a los estados oficiales de F1).
+
+### B.2 Detalle del pedido — recorrido con fechas, trazabilidad y acciones según el estado
+| Antes (wireframe W03) | Después |
+|---|---|
+| ![](capturas/detalle-pedido-antes.png) | ![](capturas/detalle-pedido-despues.png) |
+
+- **Problema:** en el wireframe, el historial marcaba el estado actual pero sin fechas, y la trazabilidad decía "Gestor / Administrador" para todo. Los datos de contacto del cliente no aparecían, y el pago y el despacho eran texto fijo.
+- **Mejora:**
+  - El historial muestra la fecha y la hora de cada estado alcanzado, destaca en naranja el actual con la etiqueta "Estado actual" y deja en gris los que faltan.
+  - "Notas / trazabilidad" muestra el actor real del último cambio (por ejemplo, "Pasarela de pagos — Confirmación de cobro exitoso"), tomado del `historial_estado`.
+  - "Datos del pedido" incluye documento, correo, teléfono y dirección de entrega. El bloque de despacho muestra la modalidad (domicilio o recojo) y la referencia.
+  - Las acciones disponibles dependen del estado ("Pasar a preparación" e "Iniciar anulación" en `PAGADO`).
+- **Heurística de Nielsen:** H1, *visibilidad del estado del sistema*, y H2, *relación con el mundo real*, porque el Gestor ve quién movió el pedido y cuándo, con nombres que entiende ("Pasarela de pagos" en vez de `PASARELA_PAGOS`).
+- **Implementado en:** [`ecad0cf`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/ecad0cf) (detalle con historial y acciones, mockup 03) y [`8a5a81d`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/8a5a81d) (correcciones del Hito 4).
+
+### B.3 Anulaciones — autorización y resultado separados
+| Antes (wireframe W04) | Después |
+|---|---|
+| ![](capturas/anulaciones-antes.png) | ![](capturas/anulaciones-despues.png) |
+
+- **Problema:** en el wireframe, una sola columna "Autorización" mezclaba si hacía falta el Gestor ("No requerida", "Pendiente", "Aprobada") con el resultado, y no se veía si la anulación ya se había ejecutado. Las acciones quedaban en un bloque suelto, debajo de la tabla.
+- **Mejora:**
+  - Dos columnas con badges de color: **Autorización** (Aprobada, Pendiente, Rechazada) y **Solicitud** (Ejecutada, Pendiente, Rechazada), que sigue a `anulacion.estado`.
+  - Pedido y fecha van en una sola columna, y el cliente aparece con su canal debajo.
+  - El botón "Iniciar anulación" está arriba a la derecha, separado de los filtros.
+  - La paginación muestra el total de solicitudes ("Mostrando 1–5 de 36").
+- **Heurística de Nielsen:** H1, *visibilidad del estado del sistema*, porque el Gestor distingue de un vistazo las solicitudes que esperan su aprobación (solo las de `EN_PREPARACION`) de las que ya se ejecutaron.
+- **Implementado en:** [`ff8ebe8`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/ff8ebe8) (estado dinámico en la bandeja) y [`26337a4`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/26337a4) (filtros y selección).
+
+### B.4 Devoluciones y cambios — estados con color y búsqueda por código
+| Antes (wireframe W05) | Después |
+|---|---|
+| ![](capturas/devoluciones-antes.png) | ![](capturas/devoluciones-despues.png) |
+
+- **Problema:** el wireframe ya marcaba el estado con color en una franja lateral, pero esa franja no tenía leyenda. Además, el filtro de canal no servía para el flujo del Gestor.
+- **Mejora:**
+  - Cada estado oficial de `devolucion.estado` tiene su badge de color con texto: Solicitada, En evaluación, Aprobada, Rechazada y Completada.
+  - El buscador indica el formato que acepta ("DEV-2026-0042 o PED-2026-00981"). Los filtros quedan en Estado y Tipo (devolución o cambio).
+  - Código y fecha van en una sola columna, y "Revisar" abre el expediente con su evidencia y las acciones según el estado.
+- **Heurística de Nielsen:** H6, *reconocer antes que recordar*, porque el estado se lee en palabras además del color. H2, *relación con el mundo real*, porque el ejemplo del buscador muestra el código que tiene el cliente.
+- **Implementado en:** [`da155ed`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/da155ed) (paneles del expediente y evidencia), [`d823e29`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/d823e29) (resolución de devolución y cambio) y [`70f646a`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/70f646a) (conexión con la API real).
+
+### B.5 Ingreso, Mis pedidos y pantallas comunes
+| Ingreso | Mis pedidos (cliente, sin compras) |
+|---|---|
+| ![](capturas/ingresar-despues.png) | ![](capturas/mis-pedidos-despues.png) |
+
+| Página no encontrada | Acceso denegado |
+|---|---|
+| ![](capturas/no-encontrado-despues.png) | ![](capturas/acceso-denegado-despues.png) |
+
+No hay "antes" en Figma: estas pantallas no tenían wireframe en el Hito 1.
+
+- **Problema:** al principio se entraba pegando el token de Seguridad a mano. Un cliente no tenía dónde ver sus compras, y cualquier error o ruta inexistente dejaba la pantalla en blanco.
+- **Mejora:**
+  - **Ingreso:** correo y contraseña contra Seguridad (G7). Las cuentas `ADMIN_VENTAS` piden un código OTP que llega al correo, y la sesión se renueva sola con el `refreshToken`.
+  - **Mis pedidos:** listado propio del cliente (`GET /pedidos/me`), protegido por rol. Si no tiene compras, explica por qué está vacío y en qué canales puede comprar.
+  - **Pantallas comunes:** el componente `EstadoCarga` muestra cargando, vacío o error con el botón "Reintentar". Además hay una página no encontrada con salida al Dashboard y una de acceso denegado que dice qué rol hace falta.
+- **Heurística de Nielsen:** H9, *ayudar a reconocer y recuperarse de errores*, porque cada error dice qué pasó y ofrece una salida. H7, *flexibilidad y eficiencia*, porque la sesión se renueva sin volver a ingresar.
+- **Implementado en:** [`c4e09fc`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/c4e09fc) y [`b29ad0f`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/b29ad0f) (ingreso con OTP), [`4677a50`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/4677a50) (renovación de sesión), [`f489b66`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/f489b66) y [`dbe5f29`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/dbe5f29) (Mis pedidos), [`6714e4f`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/6714e4f) (`EstadoCarga`) y [`1025370`](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/commit/1025370) (acceso denegado).
+
+### B.6 Medición — Lighthouse (Accesibilidad), de 96 a 100
+Medido el 2026-12-12 con Lighthouse 12, categoría Accesibilidad, preset *Desktop*. El "antes" es la app desplegada, con la sesión iniciada. El "después" es la rama con la corrección, compilada y servida en local contra la API de producción, con la misma sesión y los mismos datos.
+
+| Pantalla | Ruta | Antes (producción) | Fallas que reportaba | Después (local) | Después (producción) |
+|---|---|---|---|---|---|
+| Pedidos | `/admin/pedidos` | 94 ([ver](capturas/lighthouse-pedidos.png)) | Contraste del selector de fechas, orden de encabezados | **100** ([ver](capturas/lighthouse-despues-pedidos.png)) | **100** ([ver](capturas/lighthouse-prod-pedidos.png)) |
+| Detalle del pedido | `/admin/pedidos/{id}` | 94 ([ver](capturas/lighthouse-detalle-pedido.png)) | Contraste de "Iniciar anulación", orden de encabezados | **100** ([ver](capturas/lighthouse-despues-detalle-pedido.png)) | **100** ([ver](capturas/lighthouse-prod-detalle-pedido.png)) |
+| Anulaciones | `/admin/anulaciones` | 94 ([ver](capturas/lighthouse-anulaciones.png)) | Contraste de "Iniciar anulación", orden de encabezados | **100** ([ver](capturas/lighthouse-despues-anulaciones.png)) | **100** ([ver](capturas/lighthouse-prod-anulaciones.png)) |
+| Devoluciones y cambios | `/admin/postventa/devoluciones` | 98 ([ver](capturas/lighthouse-devoluciones.png)) | Orden de encabezados | **100** ([ver](capturas/lighthouse-despues-devoluciones.png)) | **100** ([ver](capturas/lighthouse-prod-devoluciones.png)) |
+| Ingreso | `/ingresar` | 98 ([ver](capturas/lighthouse-ingresar.png)) | Sin elemento `<main>` | **100** ([ver](capturas/lighthouse-despues-ingresar.png)) | **100** ([ver](capturas/lighthouse-prod-ingresar.png)) |
+| Mis pedidos | `/mis-pedidos` | 96 ([ver](capturas/lighthouse-mis-pedidos.png)) | Sin elemento `<main>` | **100** ([ver](capturas/lighthouse-despues-mis-pedidos.png)) | **100** ([ver](capturas/lighthouse-prod-mis-pedidos.png)) |
+| Acceso denegado | `/acceso-denegado` | 96 ([ver](capturas/lighthouse-acceso-denegado.png)) | Sin elemento `<main>` | **100** ([ver](capturas/lighthouse-despues-acceso-denegado.png)) | **100** ([ver](capturas/lighthouse-prod-acceso-denegado.png)) |
+| Página no encontrada | `/admin/<ruta inexistente>` | 100 ([ver](capturas/lighthouse-no-encontrado.png)) | — | **100** ([ver](capturas/lighthouse-despues-no-encontrado.png)) | **100** ([ver](capturas/lighthouse-prod-no-encontrado.png)) |
+
+**Promedio de Ventas y cliente: de 96 a 100.**
+
+- **Correcciones:**
+  - Los títulos de sección pasan de `h3` a `h2`, con el mismo tamaño visual, como en A.8.
+  - Los botones con borde ("Iniciar anulación") usan un naranja más oscuro para el texto: `orange.7` daba 3.04:1 sobre blanco y 2.79:1 sobre el fondo cloud. El borde conserva el color de acción.
+  - El placeholder de los campos de Mantine usa el gris secundario `#6E695D`: el del selector de fechas daba 1.8:1.
+  - Ingreso, Mis pedidos y Acceso denegado quedan dentro de `<main>`.
+  - Mis pedidos ya no muestra el identificador interno del usuario en el subtítulo, y el botón de Acceso denegado dice "Ir a iniciar sesión" en vez de "Ingresar con mi token" (H2, *relación con el mundo real*).
+- **Implementado en:** [Taller-SW-Web/G5-Ventas-Postventas-Frontend#35](https://github.com/Taller-SW-Web/G5-Ventas-Postventas-Frontend/pull/35), mezclado y desplegado en Vercel el 2026-12-12. Ese mismo día se repitió la medición sobre la app publicada, con la sesión iniciada: las ocho pantallas dan 100, igual que en local. Las capturas "después" de B.1 a B.5 son de la app publicada antes de esta corrección; el cambio visual se limita al tono del texto de los botones con borde y del placeholder. Lighthouse solo revisa lo que se puede detectar de forma automática: el orden del foco con teclado y el uso con lector de pantalla se revisan a mano.
