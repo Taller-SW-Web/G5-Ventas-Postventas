@@ -16,4 +16,9 @@ Guardar aquí las imágenes en PNG con estos nombres, que son los que usa `../EV
 - [x] `a11y-antes-dashboard.png` / `a11y-despues-dashboard.png` y `a11y-antes-reembolsos.png` / `a11y-despues-reembolsos.png` (badges completos y letra más grande, A.8)
 
 ## Parte B — Johan
-Mismo patrón: `<pantalla>-antes.png`, `<pantalla>-despues.png` y `lighthouse-<pantalla>.png`.
+- [x] `pedidos-antes.png` / `pedidos-despues.png` y `pedidos-panel-despues.png` (detalle rápido abierto)
+- [x] `detalle-pedido-antes.png` / `detalle-pedido-despues.png` (página completa; documento, correo y teléfono tapados)
+- [x] `anulaciones-antes.png` / `anulaciones-despues.png`
+- [x] `devoluciones-antes.png` / `devoluciones-despues.png`
+- [x] `ingresar-despues.png`, `mis-pedidos-despues.png`, `no-encontrado-despues.png`, `acceso-denegado-despues.png` (no hay "antes": sin wireframe en el Hito 1)
+- [x] `lighthouse-<pantalla>.png` (producción, antes de corregir) y `lighthouse-despues-<pantalla>.png` (local, después) para pedidos, detalle-pedido, anulaciones, devoluciones, ingresar, mis-pedidos, acceso-denegado y no-encontrado (B.6)
